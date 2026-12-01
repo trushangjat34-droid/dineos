@@ -3,7 +3,7 @@
 <link rel="stylesheet" href="styles.css">
 <style>
 body{padding-top:calc(68px + env(safe-area-inset-top,0px))}
-.cwrap{padding-block:34px 80px}
+.cwrap{padding-block:34px 80px}.mbox{max-width:480px}
 .tabs button{white-space:nowrap}.tabs{overflow-x:auto;flex-wrap:nowrap}
 .hint{color:var(--mut);font-size:.88rem}
 .irow{display:grid;grid-template-columns:1fr auto;gap:12px;padding:14px 0;border-top:1px solid var(--line);align-items:center}
@@ -18,11 +18,11 @@ body{padding-top:calc(68px + env(safe-area-inset-top,0px))}
 @media print{.hd,.tabs,.bar .btn,#toasts{display:none!important}body{background:#fff;color:#000}.qrcard{break-inside:avoid;border-color:#999}}
 </style></head><body>
 <header class="hd"><div class="wrap hd-in"><a class="brand" href="index.html"><img src="emblem.webp" alt=""><span>DINEOS</span></a>
-<div class="hd-r" style="margin-left:auto"><span id="who" class="hint"></span><a class="btn ghost sm" href="index.html">Website</a><button class="btn sm" id="out" hidden>Log out</button></div></div></header>
+<div class="hd-r" style="margin-left:auto"><span id="who" class="hint"></span><a id="admL" class="btn ghost sm" href="admin.html" hidden>Admin</a><a class="btn ghost sm" href="index.html">Website</a><button class="btn sm" id="out" hidden>Log out</button></div></div></header>
 <main class="wrap cwrap" id="app"><p class="hint">Loading…</p></main>
 <div id="modal" class="modal" hidden><div class="mbox" role="dialog" aria-modal="true"><button class="x" id="mx" aria-label="Close">×</button><div id="mc"></div></div></div>
 <div id="toasts" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<script src="config.js"></script><script src="db.js"></script><script src="sfx.js"></script>
+<script src="config.js"></script><script src="db.js"></script><script src="sfx.js"></script><script src="bill.js"></script>
 <script src="console.js"></script></body></html>
