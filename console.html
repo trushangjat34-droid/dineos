@@ -1,6 +1,28 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>DINEOS Console</title><link rel="icon" href="emblem.webp"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&amp;family=Michroma&amp;display=swap" rel="stylesheet"><style>html{background:#050505}body{visibility:hidden}</style></head><body><style>body{padding-top:calc(68px + env(safe-area-inset-top,0px))}.cwrap{padding-block:34px 80px}.tabs button{white-space:nowrap}.tabs{overflow-x:auto;flex-wrap:nowrap}.hint{color:var(--mut);font-size:.88rem}.irow{display:grid;grid-template-columns:1fr auto;gap:12px;padding:14px 0;border-top:1px solid var(--line);align-items:center}.irow b{display:block}.irow small{color:var(--mut)}.acts2{display:flex;gap:8px;flex-wrap:wrap}.qrcard{padding:16px;text-align:center;display:grid;gap:8px;justify-items:center}.qrcard canvas,.qrcard img{width:150px;height:150px;background:#fff;padding:8px}.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}.bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:22px}.gate{max-width:520px;margin:6vh auto}.chipx{display:inline-block;padding:.2em .7em;border:1px solid var(--line2);font-size:.74rem;color:var(--gold-hi)}@media print{.hd,.tabs,.bar .btn,#toasts{display:none!important}body{background:#fff;color:#000}.qrcard{break-inside:avoid;border-color:#999}}</style><header class="hd"><div class="wrap hd-in"><a class="brand" href="index.html"><img src="emblem.webp" alt=""><span>DINEOS</span></a>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>DINEOS Console</title><link rel="icon" href="emblem.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=Michroma&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+body{padding-top:calc(68px + env(safe-area-inset-top,0px))}
+.cwrap{padding-block:34px 80px}
+.tabs button{white-space:nowrap}.tabs{overflow-x:auto;flex-wrap:nowrap}
+.hint{color:var(--mut);font-size:.88rem}
+.irow{display:grid;grid-template-columns:1fr auto;gap:12px;padding:14px 0;border-top:1px solid var(--line);align-items:center}
+.irow b{display:block}.irow small{color:var(--mut)}
+.acts2{display:flex;gap:8px;flex-wrap:wrap}
+.qrcard{padding:16px;text-align:center;display:grid;gap:8px;justify-items:center}
+.qrcard canvas,.qrcard img{width:150px;height:150px;background:#fff;padding:8px}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:22px}
+.gate{max-width:520px;margin:6vh auto}
+.chipx{display:inline-block;padding:.2em .7em;border:1px solid var(--line2);font-size:.74rem;color:var(--gold-hi)}
+@media print{.hd,.tabs,.bar .btn,#toasts{display:none!important}body{background:#fff;color:#000}.qrcard{break-inside:avoid;border-color:#999}}
+</style></head><body>
+<header class="hd"><div class="wrap hd-in"><a class="brand" href="index.html"><img src="emblem.webp" alt=""><span>DINEOS</span></a>
 <div class="hd-r" style="margin-left:auto"><span id="who" class="hint"></span><a class="btn ghost sm" href="index.html">Website</a><button class="btn sm" id="out" hidden>Log out</button></div></div></header>
 <main class="wrap cwrap" id="app"><p class="hint">Loading…</p></main>
 <div id="modal" class="modal" hidden><div class="mbox" role="dialog" aria-modal="true"><button class="x" id="mx" aria-label="Close">×</button><div id="mc"></div></div></div>
 <div id="toasts" role="status" aria-live="polite"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script><script src="core.js" data-css="styles.css.gz" data-js="console.js.gz"></script></body></html>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="config.js"></script><script src="db.js"></script><script src="sfx.js"></script>
+<script src="console.js"></script></body></html>
