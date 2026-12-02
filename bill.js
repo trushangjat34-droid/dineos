@@ -3,9 +3,9 @@
   var inr=function(n){return '₹'+(+n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})};
   var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
   window.billFromOrder=function(o,R){
-    var items=o.order_items.map(function(x){return{name:x.name,qty:x.qty,price:+x.price,rate:+x.gst_rate}}),g={};
-    items.forEach(function(i){var t=o.included?i.price*i.qty/(1+i.rate/100):i.price*i.qty;g[i.rate]=(g[i.rate]||0)+t});
-    return{number:o.number,status:o.status,table:o.table_number,total:+o.total,subtotal:+o.subtotal,cgst:+o.cgst,sgst:+o.sgst,service_charge:+o.service_charge,round_off:+o.round_off,invoice_no:o.invoice_no,tax_mode:o.tax_mode,included:o.included,created_at:o.created_at,
+    var items=o.order_items.map(function(x){return{name:x.name,qty:x.qty,price:+x.price,rate:+x.gst_rate,net:x.net==null?+x.price*x.qty:+x.net}}),g={};
+    items.forEach(function(i){var t=o.included?i.net/(1+i.rate/100):i.net;g[i.rate]=(g[i.rate]||0)+t});
+    return{number:o.number,status:o.status,table:o.table_number,total:+o.total,subtotal:+o.subtotal,cgst:+o.cgst,sgst:+o.sgst,service_charge:+o.service_charge,discount:+(o.discount||0),round_off:+o.round_off,invoice_no:o.invoice_no,tax_mode:o.tax_mode,included:o.included,created_at:o.created_at,
       restaurant:{name:R.name,gstin:R.gstin,address:R.address,city:R.city,phone:R.phone,service_pct:R.service_charge_pct},items:items,
       tax_lines:Object.keys(g).map(function(r){return{rate:+r,taxable:Math.round(g[r]*100)/100}}).sort(function(a,b){return a.rate-b.rate})};
   };
@@ -19,7 +19,7 @@
       '<div class="b-t">'+(comp?'BILL OF SUPPLY':'TAX INVOICE')+'</div>'+
       '<div class="b-m"><span>Invoice '+esc(d.invoice_no||'-')+'</span><span>Table '+esc(d.table)+'</span><span>'+dt.toLocaleDateString('en-IN')+' '+dt.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})+'</span></div>'+
       '<table class="b-i"><thead><tr><th>Item</th><th class="n">Qty</th><th class="n">Price</th><th class="n">Amount</th></tr></thead><tbody>'+rows+'</tbody></table><div class="b-s">'+
-      '<div><span>'+(d.included&&!comp?'Taxable value (prices include GST)':'Subtotal')+'</span><span>'+inr(d.subtotal)+'</span></div>'+
+      (+d.discount>0?'<div><span>Items total</span><span>'+inr((d.items||[]).reduce(function(a,i){return a+i.price*i.qty},0))+'</span></div><div class="b-d"><span>Rewards discount</span><span>-'+inr(d.discount)+'</span></div>':'')+'<div><span>'+(d.included&&!comp?'Taxable value (prices include GST)':'Subtotal')+'</span><span>'+inr(d.subtotal)+'</span></div>'+
       (+d.service_charge>0?'<div><span>Service charge'+(r.service_pct?' ('+r.service_pct+'%)':'')+'</span><span>'+inr(d.service_charge)+'</span></div>':'')+
       (comp?'':'<div><span>CGST'+lab+'</span><span>'+inr(d.cgst)+'</span></div><div><span>SGST'+lab+'</span><span>'+inr(d.sgst)+'</span></div>')+
       (+d.round_off!==0?'<div><span>Round off</span><span>'+(d.round_off>0?'+':'-')+inr(Math.abs(d.round_off))+'</span></div>':'')+
@@ -37,7 +37,7 @@
    '.b-t{text-align:center;margin:12px 0 4px;font:400 .66rem Michroma,sans-serif;letter-spacing:.28em;color:#d9b46a}.b-m{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.72rem;color:#a29a8a;border-block:1px dashed rgba(217,180,106,.3);padding:6px 0;margin-bottom:8px}'+
    '.b-i{width:100%;border-collapse:collapse}.b-i th,.b-i td{padding:5px 2px;border:0;white-space:normal;font-size:.8rem}.b-i th{font:600 .66rem Manrope,sans-serif;letter-spacing:.08em;color:#d9b46a}.b-i .n{text-align:right;white-space:nowrap}'+
    '.b-s{border-top:1px dashed rgba(217,180,106,.3);margin-top:6px;padding-top:6px;display:grid;gap:3px}.b-s div{display:flex;justify-content:space-between}.b-tot{border-top:1px solid #d9b46a;margin-top:4px;padding-top:6px;font-weight:700;font-size:1rem;color:#f3dfae}'+
-   '.b-x{margin-top:8px;font-size:.7rem;color:#a29a8a}.b-f{margin-top:12px;text-align:center;font-size:.7rem;color:#a29a8a}'+
+   '.b-d{color:#d9b46a}.b-x{margin-top:8px;font-size:.7rem;color:#a29a8a}.b-f{margin-top:12px;text-align:center;font-size:.7rem;color:#a29a8a}'+
    '#printArea{display:none}@media print{body>*:not(#printArea){display:none!important}#printArea{display:block!important}#printArea .bill,.bill{background:#fff!important;color:#000!important;border:1px solid #000;max-width:340px}#printArea *{color:#000!important}.b-name{color:#000!important}.b-f,.b-h,.b-m,.b-x{color:#333!important}}';
   document.head.appendChild(st);
 })();

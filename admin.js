@@ -3,14 +3,16 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const app=$('#app');let tab='rest',RS=[],LS=[];
 function toast(m,k=''){const t=document.createElement('div');t.className='toast '+k;t.textContent=m;$('#toasts').appendChild(t);window.SFX&&SFX.play(k==='bad'?'error':k==='ok'?'success':'tick');setTimeout(()=>t.remove(),3600)}
 const must=r=>{if(r.error)throw new Error(r.error.message);return r.data};
-const gate=(t,p,l)=>app.innerHTML=`<div class="panel formw gate"><p class="eyebrow">Admin</p><h2 class="t" style="font-size:1.2rem;margin:10px 0">${t}</h2><p class="hint" style="margin-bottom:18px">${p}</p>${l?'<a class="btn" href="index.html#login">Log in</a>':''}</div>`;
-(async()=>{
-  if(!window.DB)return gate('Not connected','The backend is not configured.');
-  const s=await DB.session();if(!s)return gate('Please log in','Sign in with the DINEOS admin account.',1);
+const gate=(t,p)=>app.innerHTML=`<div class="panel formw gate"><p class="eyebrow">DINEOS</p><h2 class="t" style="font-size:1.2rem;margin:10px 0">${t}</h2><p class="hint">${p}</p></div>`;
+const notFound=()=>{$('#out').hidden=false;gate('Page not found','There is nothing here.')};
+function loginForm(msg){app.innerHTML=`<div class="panel formw gate"><p class="eyebrow">Founder access</p><h2 class="t" style="font-size:1.2rem;margin:10px 0 18px">Sign in</h2><form id="af"><div class="fld"><label for="ae">Email</label><input id="ae" type="email" autocomplete="username" required></div><div class="fld"><label for="ap">Password</label><input id="ap" type="password" autocomplete="current-password" required></div><p class="hint" id="am" style="color:var(--bad);min-height:1.2em">${msg||''}</p><button class="btn" type="submit" style="width:100%">Enter</button></form></div>`;
+  $('#af').onsubmit=async e=>{e.preventDefault();const b=$('#af button');b.disabled=true;try{await DB.login($('#ae').value.trim(),$('#ap').value);boot()}catch(x){b.disabled=false;$('#am').textContent='Sign in failed. Check your details.'}}}
+async function boot(){
+  const s=await DB.session();if(!s)return loginForm();
   $('#out').hidden=false;$('#out').onclick=async()=>{await DB.logout();location.href='index.html'};
-  const a=await DB.sb.rpc('is_admin');if(a.data!==true)return gate('Admins only','This account is not a DINEOS admin.');
-  await load();draw();
-})().catch(e=>gate('Error',esc(e.message)));
+  const a=await DB.sb.rpc('is_admin');if(a.data!==true){await DB.logout();$('#out').hidden=true;return loginForm('Sign in failed. Check your details.')}
+  await load();draw()}
+(async()=>{if(!window.DB)return gate('Not connected','The backend is not configured.');await boot()})().catch(e=>gate('Error',esc(e.message)));
 async function load(){RS=must(await DB.sb.rpc('admin_overview'));LS=must(await DB.sb.from('leads').select('*').order('created_at',{ascending:false}).limit(200))}
 function draw(){
   const pend=RS.filter(r=>r.status==='pending').length,nw=LS.filter(l=>l.status==='new').length;
