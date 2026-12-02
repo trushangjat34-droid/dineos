@@ -280,3 +280,10 @@ footer{border-top:1px solid var(--line);padding:60px 0 40px;background:var(--gra
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.rv{opacity:1;transform:none}.in-em,.in-wm,.in-tag,.in-btn{opacity:1;filter:none;transform:none;clip-path:none}}
 
 .mobonly{display:none}@media (max-width:980px){.mobonly{display:block}}
+
+/* approval flow + insights */
+.stp{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px 0}.stp div{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:.78rem}.stp i{font-style:normal;display:grid;place-items:center;width:26px;height:26px;border:1px solid var(--line2);border-radius:50%;font-size:.72rem}.stp .d{color:var(--gold-hi)}.stp .d i{background:var(--gold);color:#1a1308;border-color:var(--gold)}.stp .cur{color:var(--tx)}.stp .cur i{border-color:var(--gold);color:var(--gold-hi);animation:pulseR 2s infinite}.stp div:not(:last-child)::after{content:'';width:22px;height:1px;background:var(--line2);margin-left:4px}
+@keyframes pulseR{0%{box-shadow:0 0 0 0 rgba(217,180,106,.5)}100%{box-shadow:0 0 0 12px rgba(217,180,106,0)}}
+.orb{width:92px;height:92px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--gold);box-shadow:0 0 40px rgba(217,180,106,.25);animation:pulseR 2.4s infinite,floatY 4s ease-in-out infinite}.orb img{width:54px}.orb.bad{border-color:var(--bad)}@keyframes floatY{50%{transform:translateY(-6px)}}
+.welc{position:fixed;inset:0;z-index:200;background:radial-gradient(circle at 50% 40%,#1c1608,#050505 70%);display:grid;place-items:center;text-align:center;padding:24px;animation:fadeUp .6s both;transition:opacity .7s}.welc.out{opacity:0}.welc h1{font:400 clamp(1.5rem,5vw,2.6rem) var(--fd);margin:12px 0}.welc p{color:var(--mut)}
+.mrow{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:.9rem}.mrow b{color:var(--gold-hi);font-weight:600}

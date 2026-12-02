@@ -22,7 +22,8 @@ async function run(btn,fn){const o=btn.innerHTML;btn.disabled=true;try{await fn(
   const m=must(await DB.sb.from('members').select('role,restaurant_id,restaurants(*)').eq('user_id',s.user.id).limit(1));
   if(!m.length){onboard(new URLSearchParams(location.search).get('venue')||'');return}
   R=m[0].restaurants;role=m[0].role;if(role==='staff')tab='kitchen';
-  await loadAll();shell();subscribe();
+  if(await gateFlow())return;
+  await loadAll();shell();subscribe();subscribe2();
 })().catch(e=>{app.innerHTML=`<p class="err" style="color:var(--bad)">${esc(e.message)}</p>`});
 
 function recovery(){modal(`<p class="eyebrow">Reset</p><h3>Set a new password</h3><form id="npf"><div class="fld"><label for="np">New password (8+ characters)</label><input id="np" type="password" minlength="8" required autocomplete="new-password"></div><button class="btn" type="submit" style="width:100%">Save password</button></form>`);
@@ -56,23 +57,23 @@ function subscribe(){
   setInterval(async()=>{await loadOrders();if(['kitchen','dash'].includes(tab)&&!$('#modal').offsetParent)draw()},20000)}
 
 /* ---------- shell ---------- */
-const TABS=[['kitchen','Kitchen'],['menu','Menu'],['tables','Tables & QR'],['dash','Dashboard'],['rest','Restaurant']];
+const TABS=[['kitchen','Kitchen'],['menu','Menu'],['tables','Tables & QR'],['dash','Dashboard'],['insights','Sales'],['cust','Customers'],['rest','Restaurant']];
 function shell(){
   const T=role==='owner'?TABS:TABS.filter(t=>t[0]==='kitchen'||t[0]==='dash');
   app.innerHTML=banner()+`<div class="bar"><div><p class="eyebrow">${esc(role)} console</p><h1 class="t" style="margin-top:8px">${esc(R.name)}</h1></div><a class="btn ghost sm" target="_blank" rel="noopener" href="order.html?r=${encodeURIComponent(R.slug)}&t=1">Preview guest menu</a></div>
   <div class="tabs" role="tablist">${T.map(t=>`<button role="tab" data-t="${t[0]}" aria-selected="${t[0]===tab}">${t[1]}</button>`).join('')}</div><div id="view"></div>`;
-  $$('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;$$('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));draw()});draw()}
-function banner(){if(R.status==='approved')return '';return R.status==='blocked'?'<div class="panel card" style="border-color:var(--bad);margin-bottom:20px"><h4 style="color:var(--bad)">Restaurant blocked</h4><p>This restaurant has been blocked by DINEOS. Please contact the DINEOS team.</p></div>':'<div class="panel card" style="border-color:var(--gold);margin-bottom:20px"><h4>Waiting for approval</h4><p>The DINEOS team is reviewing your restaurant. You can set up your menu, tables and settings now. Guests can order after you are approved.</p></div>'}
-function draw(){({kitchen:vKitchen,menu:vMenu,tables:vTables,dash:vDash,rest:vRest}[tab])()}
+  $$('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;$$('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));draw()});$('#lgb')&&($('#lgb').onclick=()=>{modal('<h3>Legal details</h3><div id="lm"></div>');legalForm($('#lm'),LEGAL,()=>{close();shell()})});draw()}
+function banner(){if(role==='owner'&&!LEGAL)return '<div class="panel card" style="border-color:var(--gold);margin-bottom:20px"><h4>Please add your legal details</h4><p>We need your business and legal details on file. It takes two minutes.</p><button class="btn sm" id="lgb" style="margin-top:10px">Add details</button></div>';return ''}
+function draw(){({kitchen:vKitchen,menu:vMenu,tables:vTables,dash:vDash,insights:vInsights,cust:vCust,rest:vRest}[tab])()}
 
 /* ---------- kitchen ---------- */
 const ST=['new','preparing','ready','completed'],LB={new:'New',preparing:'Preparing',ready:'Ready',completed:'Completed'},NX=['Start preparing','Mark ready','Complete'];
 const ago=o=>Math.max(0,Math.floor((Date.now()-new Date(o.created_at))/60000));
 function vKitchen(){
   const day=Date.now()-86400000;
-  $('#view').innerHTML=`<div class="kb" style="margin-top:24px">${ST.map((s,i)=>{const L=orders.filter(o=>o.status===s&&(s!=='completed'||new Date(o.created_at)>day)).sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+  $('#view').innerHTML=callsHtml()+`<div class="kb" style="margin-top:24px">${ST.map((s,i)=>{const L=orders.filter(o=>o.status===s&&(s!=='completed'||new Date(o.created_at)>day)).sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
   return `<div class="panel kc"><h4><span class="p-${s}">${LB[s]}</span><span>${L.length}</span></h4>${L.length?L.map(o=>`<div class="ko"><div class="h"><span>#${o.number} · Table ${o.table_number}</span><span class="tm ${ago(o)>15&&s!=='completed'?'late':''}">${ago(o)} min</span></div><ul>${o.order_items.map(x=>`<li>${x.qty}× ${esc(x.name)}</li>`).join('')}</ul><button class="linkb" data-bill="${o.id}" style="text-align:left">View bill</button><div class="bs">${i?`<button class="btn ghost" data-k="back" data-id="${o.id}">Back</button>`:''}${i<3?`<button class="btn" data-k="adv" data-id="${o.id}">${NX[i]}</button>`:''}</div></div>`).join(''):'<p class="empty">No orders here</p>'}</div>`}).join('')}</div>`;
-  $$('[data-k]').forEach(b=>b.onclick=()=>run(b,async()=>{const o=orders.find(x=>x.id===b.dataset.id),n=ST[ST.indexOf(o.status)+(b.dataset.k==='adv'?1:-1)];must(await DB.sb.from('orders').update({status:n}).eq('id',o.id));o.status=n;draw()}))}
+  bindCalls();$$('[data-k]').forEach(b=>b.onclick=()=>run(b,async()=>{const o=orders.find(x=>x.id===b.dataset.id),n=ST[ST.indexOf(o.status)+(b.dataset.k==='adv'?1:-1)];must(await DB.sb.from('orders').update({status:n}).eq('id',o.id));o.status=n;draw()}))}
 
 /* ---------- menu ---------- */
 function vMenu(){
@@ -145,7 +146,8 @@ function vRest(){
   <label class="chk"><input id="ri" type="checkbox" ${R.prices_include_tax?'checked':''}>My menu prices already include GST</label>
   <p class="hint" style="margin:6px 0 16px">Rates are for guidance only. Please confirm your GST type and rate with your accountant. Dishes with their own GST % use that instead.</p><button class="btn" type="submit">Save changes</button></form></div>
   <div class="panel formw" style="margin:0;max-width:none"><p class="eyebrow" style="margin-bottom:14px">Kitchen staff</p><p class="hint" style="margin-bottom:14px">Staff can see orders and change their status. They cannot edit your menu or amounts. They must register at the website first.</p><form id="sf"><div class="fld"><label for="se">Staff email</label><input id="se" type="email" required></div><button class="btn" type="submit">Add staff</button></form></div>
-  <div class="panel formw" style="margin:0;max-width:none"><p class="eyebrow" style="margin-bottom:14px">Rewards for customers</p><p class="hint" style="margin-bottom:14px">Customers enter their mobile number and a 4-digit PIN when ordering. They earn points when the order is served and can use them for a discount on later orders. They can also spin a wheel while they wait.</p><form id="wf"><label class="chk"><input id="we" type="checkbox" ${R.rewards_enabled?'checked':''}>Turn on rewards</label><div class="row2"><div class="fld"><label for="ws">Spend ₹ for 1 point</label><input id="ws" type="number" min="1" max="1000" step="1" value="${R.reward_spend_per_point}"></div><div class="fld"><label for="wv">1 point is worth ₹</label><input id="wv" type="number" min="0.1" max="100" step="0.1" value="${R.reward_point_value}"></div></div><div class="fld"><label for="wm">Most of a bill points can pay (%)</label><input id="wm" type="number" min="0" max="100" step="1" value="${R.reward_max_pct}"></div><button class="btn" type="submit">Save rewards</button></form></div></div>`;
+  <div class="panel formw" style="margin:0;max-width:none"><p class="eyebrow" style="margin-bottom:14px">Rewards for customers</p><p class="hint" style="margin-bottom:14px">Customers enter their mobile number and a 4-digit PIN when ordering. They earn points when the order is served and can use them for a discount on later orders. They can also spin a wheel while they wait.</p><form id="wf"><label class="chk"><input id="we" type="checkbox" ${R.rewards_enabled?'checked':''}>Turn on rewards</label><div class="row2"><div class="fld"><label for="ws">Spend ₹ for 1 point</label><input id="ws" type="number" min="1" max="1000" step="1" value="${R.reward_spend_per_point}"></div><div class="fld"><label for="wv">1 point is worth ₹</label><input id="wv" type="number" min="0.1" max="100" step="0.1" value="${R.reward_point_value}"></div></div><div class="fld"><label for="wm">Most of a bill points can pay (%)</label><input id="wm" type="number" min="0" max="100" step="1" value="${R.reward_max_pct}"></div><button class="btn" type="submit">Save rewards</button></form></div>
+  <div class="panel formw" id="lgp" style="margin:0;max-width:none"></div></div>`;legalPanel();
   $('#wf').onsubmit=e=>{e.preventDefault();run($('#wf button'),async()=>{const row={rewards_enabled:$('#we').checked,reward_spend_per_point:Math.max(1,Math.round(+$('#ws').value||10)),reward_point_value:+$('#wv').value||1,reward_max_pct:Math.min(100,Math.max(0,Math.round(+$('#wm').value)))};must(await DB.sb.from('restaurants').update(row).eq('id',R.id));Object.assign(R,row);toast('Rewards saved','ok')})};
   const sync=()=>{const m=$('#rm').value,v=GSTMODES[m][1];if(v!==null)$('#rr').value=m==='composition'?R.gst_rate:v;$('#rr').disabled=m!=='custom'};$('#rm').onchange=sync;sync();
   $('#rf').onsubmit=e=>{e.preventDefault();const gs=$('#rg').value.trim().toUpperCase();if(gs&&!/^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z\d]Z[A-Z\d]$/.test(gs)){$('#rg').setAttribute('aria-invalid','true');$('#rg').focus();toast('That GSTIN does not look right. It has 15 characters, like 27ABCDE1234F1Z5.','bad');return}$('#rg').setAttribute('aria-invalid','false');
