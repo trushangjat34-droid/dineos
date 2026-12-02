@@ -23,6 +23,7 @@ function rewardsBox(){const R=M.restaurant;if(!R.rewards)return '';
   return `<div style="border:1px solid var(--line2);padding:12px;margin:14px 0"><p class="eyebrow" style="margin-bottom:8px">Rewards · earn 1 point per ₹${R.spend_per_point}</p>
   <div style="display:grid;grid-template-columns:1fr 90px;gap:8px"><input id="rwp" inputmode="numeric" maxlength="10" placeholder="Mobile number" value="${esc(rw.phone)}" autocomplete="tel"><input id="rwn" inputmode="numeric" maxlength="4" type="password" placeholder="4-digit PIN" value="${esc(rw.pin)}" autocomplete="off"></div>
   <p class="hint" style="margin:8px 0">${rw.pts==null?'Optional. New here? Choose any 4-digit PIN and your account is created with your first order. Remember it to use your points later.':'You have <b style="color:var(--gold-hi)">'+rw.pts+' points</b> (1 point = ₹'+R.point_value+').'}</p>
+  ${rw.pts!=null?`<p class="hint" style="margin:0 0 8px"><button class="linkb" id="rwchg">Change my PIN</button></p>${rw.chg?`<div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-bottom:8px"><input id="rwo" inputmode="numeric" maxlength="4" type="password" placeholder="Old PIN"><input id="rwnn" inputmode="numeric" maxlength="4" type="password" placeholder="New PIN"><button class="btn sm" id="rwgo">Save</button></div>`:''}`:'<p class="hint" style="margin:0 0 8px">Forgot your PIN? Ask the staff to reset it for you.</p>'}
   ${rw.msg?`<p style="color:var(--bad);font-size:.84rem;margin-bottom:8px">${esc(rw.msg)}</p>`:''}
   ${rw.pts>0&&maxUse()>0?`<div style="display:flex;align-items:center;gap:8px"><label for="rwu" class="hint">Use points</label><input id="rwu" type="number" min="0" max="${maxUse()}" value="${Math.min(rw.use,maxUse())}" style="width:90px"><button class="linkb" id="rwm">Use max</button></div>`:''}
   <button class="btn ghost sm" id="rwc" style="margin-top:8px">Check my points</button></div>`}
@@ -43,6 +44,8 @@ function menu(){
   if(rp){rp.oninput=()=>{rw.phone=rp.value.replace(/\D/g,'');rw.pts=null;rw.use=0};rn.oninput=()=>{rw.pin=rn.value.replace(/\D/g,'');rw.pts=null;rw.use=0};
     $('#rwc').onclick=async()=>{rw.msg='';const r=await DB.sb.rpc('rewards_check',{p_slug:slug,p_phone:rw.phone,p_pin:rw.pin});if(r.error)rw.msg=r.error.message;else if(r.data.error)rw.msg=r.data.error;else if(!r.data.exists){rw.pts=null;rw.msg='';toast('No account yet. It will be created when you order.')}else{rw.pts=r.data.points;SFX.play('on')}menu()};
     $('#rwu')&&($('#rwu').oninput=e=>{rw.use=Math.max(0,Math.min(maxUse(),Math.floor(+e.target.value||0)))},$('#rwu').onchange=menu,$('#rwm').onclick=()=>{rw.use=maxUse();menu()})}
+  $('#rwchg')&&($('#rwchg').onclick=()=>{rw.chg=!rw.chg;menu()});
+  $('#rwgo')&&($('#rwgo').onclick=async()=>{const o=$('#rwo').value,n=$('#rwnn').value;const r=await DB.sb.rpc('rewards_change_pin',{p_slug:slug,p_phone:rw.phone,p_old:o,p_new:n});if(r.error||(r.data&&r.data.error)){rw.msg=r.error?r.error.message:r.data.error;SFX.play('error')}else{rw.msg='';rw.chg=false;rw.pin=n;SFX.play('success');toast('PIN changed','ok')}menu()});
   $('[data-place]')&&($('[data-place]').onclick=place)}
 async function place(){
   placing=true;menu();
@@ -61,6 +64,7 @@ function tracking(token){
     if(lastStatus&&lastStatus!==o.status&&window.SFX)SFX.play(o.status==='ready'?'order':'status');lastStatus=o.status;
     o.rewards_on=o.has_rewards||(M&&M.restaurant.rewards);O=o;if(!built)shell();
     $('#tt').textContent='Table '+o.table;$('#th').textContent='Order #'+o.number;
+    if(o.status==='cancelled'){clearInterval(poll);$('#live').innerHTML='<div style="border:1px solid var(--bad);padding:16px;margin:10px 0"><b style="color:var(--bad)">This order was cancelled</b><p class="hint" style="margin-top:6px">Please speak to the staff if this is a surprise. Any reward points you used have been returned.</p></div>';$('#gm').innerHTML='';return}
     const bill=billHtml(o);
     $('#live').innerHTML=`<p class="eyebrow">Live status</p><h4 style="font:400 1rem var(--fd);margin:8px 0">${['We have your order','Being prepared','Ready, on its way','Enjoy your meal'][i]}</h4><div class="step">${L.map((s,k)=>`<div class="${o.status==='completed'||k<i?'d':k===i?'cur':''}"><i>${o.status==='completed'||k<i?'✓':k+1}</i>${s}</div>`).join('')}</div>${o.has_rewards?`<div style="border:1px solid var(--gold);padding:12px 14px;margin:16px 0;background:rgba(217,180,106,.07)"><b style="color:var(--gold-hi)">${o.points_final?'You earned '+o.points_earned+' points':'You will earn '+o.points_earned+' points'}</b>${o.points_redeemed?`<br><small class="hint">${o.points_redeemed} points used, saving ${fmt(o.discount)}.</small>`:''}</div>`:''}${bill}`;
     if(o.status==='completed')clearInterval(poll)}
