@@ -50,10 +50,10 @@
       var ok=n>=g.min&&n<=g.max;
       el.innerHTML='<p class="eyebrow" style="text-align:center">'+g.icon+' '+g.name+'</p><div class="code">'+code+'</div><p class="hint" style="text-align:center;margin-bottom:12px">Tell your friends this code.</p>'+
       roster.map(function(p){return '<div class="pl"><span>'+esc(p.name)+(p.id===me.id?' (you)':'')+'</span>'+(p.host?'<span class="hint">host</span>':'')+'</div>'}).join('')+
-      '<p class="hint" style="margin:12px 0">'+(n<g.min?'Waiting for '+(g.min-n)+' more player'+(g.min-n>1?'s':'')+'…':n>g.max?'Too many players for this game (max '+g.max+').':isHost?'Ready to play.':'Waiting for the host to start.')+'</p>'+
-      (isHost?'<button class="btn" id="sqs" style="width:100%" '+(ok?'':'disabled')+'>Start game</button>':'')+'<button class="btn ghost sm" id="sql" style="margin-top:10px">Leave room</button>';
+      '<p class="hint" style="margin:12px 0">'+(n<g.min?'Waiting for '+(g.min-n)+' more player'+(g.min-n>1?'s':'')+'…':n>g.max?'Too many players for this game (max '+g.max+').':'Everyone is here. Tap Start game.')+'</p>'+
+      '<button class="btn" id="sqs" style="width:100%" '+(ok?'':'disabled')+'>'+(ok?'Start game':'Start game (needs '+g.min+' players)')+'</button>'+'<button class="btn ghost sm" id="sql" style="margin-top:10px">Leave room</button>';
       $('#sql',el).onclick=home;
-      if(isHost)$('#sqs',el).onclick=function(){var list=roster.slice().sort(function(a,b){return(b.host?1:0)-(a.host?1:0)||(a.id<b.id?-1:1)}).slice(0,g.max).map(function(p){return{id:p.id,name:p.name}});var m={t:'start',game:game,players:list};net.send(m);begin(m)}}
+      $('#sqs',el).onclick=function(){var list=roster.slice().sort(function(a,b){return(b.host?1:0)-(a.host?1:0)||(a.id<b.id?-1:1)}).slice(0,g.max).map(function(p){return{id:p.id,name:p.name}});var m={t:'start',game:game,players:list};net.send(m);begin(m)}}
     function onMsg(m){
       if(!m)return;
       if(m.t==='start'&&!G){if(m.players.some(function(p){return p.id===me.id}))begin(m);return}
