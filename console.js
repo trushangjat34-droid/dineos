@@ -32,7 +32,7 @@ function recovery(){modal(`<p class="eyebrow">Reset</p><h3>Set a new password</h
 /* ---------- onboarding ---------- */
 function onboard(v){
   app.innerHTML=`<div class="panel formw gate"><p class="eyebrow">Step 1 of 1</p><h2 class="t" style="font-size:1.2rem;margin:10px 0 18px">Register your restaurant</h2>
-  <div class="panel card" style="margin:0 0 22px;border-color:var(--gold)"><h4>Joining as staff?</h4><p>Do not create a restaurant. Enter your restaurant's web address (the owner can tell you, it is in Tables &amp; QR) and the owner will approve you.</p><div style="display:flex;gap:8px;margin-top:10px"><input id="js" placeholder="e.g. my-cafe" autocapitalize="none"><button class="btn sm" id="jb" type="button">Send request</button></div><p id="je" style="color:var(--bad);font-size:.84rem;min-height:1.2em;margin-top:6px"></p><button class="linkb" id="so" type="button">Sign out</button></div>
+  <div class="panel card" style="margin:0 0 22px;border-color:var(--gold)"><h4>Joining as staff?</h4><p>Do not create a restaurant. Enter your restaurant's web address (the owner can tell you: Restaurant tab, Staff section) and the owner will approve you.</p><div style="display:flex;gap:8px;margin-top:10px"><input id="js" placeholder="e.g. my-cafe" autocapitalize="none"><button class="btn sm" id="jb" type="button">Send request</button></div><p id="je" style="color:var(--bad);font-size:.84rem;min-height:1.2em;margin-top:6px"></p><button class="linkb" id="so" type="button">Sign out</button></div>
   <p class="eyebrow" style="margin-bottom:10px">Or register your own restaurant</p><form id="of"><div class="fld"><label for="on">Restaurant name</label><input id="on" required value="${esc(v)}"></div>
   <div class="fld"><label for="os">Web address (letters, numbers, dashes)</label><input id="os" required pattern="[a-z0-9\\-]{3,40}" value="${esc(slugify(v))}"><small class="hint">Customers will open /order.html?r=<b id="osp">${esc(slugify(v))}</b></small></div>
   <div class="row2"><div class="fld"><label for="oc">City</label><input id="oc"></div><div class="fld"><label for="ot">Number of tables</label><input id="ot" type="number" min="1" max="200" value="12" required></div></div>
@@ -60,14 +60,14 @@ function subscribe(){
   setInterval(async()=>{await loadOrders();if(['kitchen','dash'].includes(tab)&&!$('#modal').offsetParent)draw()},20000)}
 
 /* ---------- shell ---------- */
-const TABS=[['kitchen','Kitchen'],['menu','Menu'],['tables','Tables & QR'],['dash','Dashboard'],['insights','Sales'],['cust','Customers'],['hist','Bills'],['rest','Restaurant']];
+const TABS=[['kitchen','Kitchen'],['menu','Menu'],['tables','Tables & QR'],['dash','Dashboard'],['insights','Sales'],['cust','Customers'],['hist','Bills'],['team','Team'],['rest','Restaurant']];
 function shell(){
-  const T=role==='owner'?TABS:TABS.filter(t=>t[0]==='kitchen'||t[0]==='dash');
+  const T=role==='owner'?TABS:TABS.filter(t=>['kitchen','team','dash'].includes(t[0]));
   app.innerHTML=banner()+`<div class="bar"><div><p class="eyebrow">${esc(role)} console</p><h1 class="t" style="margin-top:8px">${esc(R.name)}</h1></div><a class="btn ghost sm" target="_blank" rel="noopener" href="order.html?r=${encodeURIComponent(R.slug)}&t=1">Preview guest menu</a></div>
   <div class="tabs" role="tablist">${T.map(t=>`<button role="tab" data-t="${t[0]}" aria-selected="${t[0]===tab}">${t[1]}</button>`).join('')}</div><div id="view"></div>`;
   $$('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;$$('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));draw()});$('#lgb')&&($('#lgb').onclick=()=>{modal('<h3>Legal details</h3><div id="lm"></div>');legalForm($('#lm'),LEGAL,()=>{close();shell()})});draw()}
 function banner(){if(role==='owner'&&!LEGAL)return '<div class="panel card" style="border-color:var(--gold);margin-bottom:20px"><h4>Please add your legal details</h4><p>We need your business and legal details on file. It takes two minutes.</p><button class="btn sm" id="lgb" style="margin-top:10px">Add details</button></div>';return ''}
-function draw(){({kitchen:vKitchen,menu:vMenu,tables:vTables,dash:vDash,insights:vInsights,cust:vCust,hist:vHist,rest:vRest}[tab])()}
+function draw(){({kitchen:vKitchen,menu:vMenu,tables:vTables,dash:vDash,insights:vInsights,cust:vCust,hist:vHist,team:vTeam,rest:vRest}[tab])()}
 
 /* ---------- kitchen ---------- */
 const ST=['new','preparing','ready','completed'],LB={new:'New',preparing:'Preparing',ready:'Ready',completed:'Completed'},NX=['Start preparing','Mark ready','Complete'];
@@ -75,7 +75,7 @@ const ago=o=>Math.max(0,Math.floor((Date.now()-new Date(o.created_at))/60000));
 function vKitchen(){
   const day=Date.now()-86400000;
   $('#view').innerHTML=callsHtml()+availHtml()+`<div class="kb" style="margin-top:24px">${ST.map((s,i)=>{const L=orders.filter(o=>o.status===s&&(s!=='completed'||new Date(o.created_at)>day)).sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
-  return `<div class="panel kc"><h4><span class="p-${s}">${LB[s]}</span><span>${L.length}</span></h4>${L.length?L.map(o=>`<div class="ko"><div class="h"><span>#${o.number} · Table ${o.table_number}</span><span class="tm ${ago(o)>15&&s!=='completed'?'late':''}">${ago(o)} min</span></div><ul>${o.order_items.map(x=>`<li>${x.qty}× ${esc(x.name)}</li>`).join('')}</ul>${payRow(o)}<button class="linkb" data-bill="${o.id}" style="text-align:left">View bill</button>${s!=='completed'?` · <button class="linkb" data-edit="${o.id}">Edit</button>${s!=='new'||true?` · <button class="linkb" data-cancel="${o.id}" style="color:var(--bad)">Cancel</button>`:''}`:''}<div class="bs">${i?`<button class="btn ghost" data-k="back" data-id="${o.id}">Back</button>`:''}${i<3?`<button class="btn" data-k="adv" data-id="${o.id}">${NX[i]}</button>`:''}</div></div>`).join(''):'<p class="empty">No orders here</p>'}</div>`}).join('')}</div>`;
+  return `<div class="panel kc"><h4><span class="p-${s}">${LB[s]}</span><span>${L.length}</span></h4>${L.length?L.map(o=>`<div class="ko"><div class="h"><span>#${o.number} · Table ${o.table_number}${typeof tblTag==='function'?tblTag(o.table_number):''}</span><span class="tm ${ago(o)>15&&s!=='completed'?'late':''}">${ago(o)} min</span></div><ul>${o.order_items.map(x=>`<li>${x.qty}× ${esc(x.name)}</li>`).join('')}</ul>${payRow(o)}<button class="linkb" data-bill="${o.id}" style="text-align:left">View bill</button>${s!=='completed'?` · <button class="linkb" data-edit="${o.id}">Edit</button>${s!=='new'||true?` · <button class="linkb" data-cancel="${o.id}" style="color:var(--bad)">Cancel</button>`:''}`:''}<div class="bs">${i?`<button class="btn ghost" data-k="back" data-id="${o.id}">Back</button>`:''}${i<3?`<button class="btn" data-k="adv" data-id="${o.id}">${NX[i]}</button>`:''}</div></div>`).join(''):'<p class="empty">No orders here</p>'}</div>`}).join('')}</div>`;
   bindCalls();bindTools();$$('[data-k]').forEach(b=>b.onclick=()=>run(b,async()=>{const o=orders.find(x=>x.id===b.dataset.id),n=ST[ST.indexOf(o.status)+(b.dataset.k==='adv'?1:-1)];must(await DB.sb.from('orders').update({status:n}).eq('id',o.id));o.status=n;draw()}))}
 
 /* ---------- menu ---------- */
