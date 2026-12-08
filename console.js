@@ -75,7 +75,7 @@ const ago=o=>Math.max(0,Math.floor((Date.now()-new Date(o.created_at))/60000));
 function vKitchen(){
   const day=Date.now()-86400000;
   $('#view').innerHTML=callsHtml()+availHtml()+`<div class="kb" style="margin-top:24px">${ST.map((s,i)=>{const L=orders.filter(o=>o.status===s&&(s!=='completed'||new Date(o.created_at)>day)).sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
-  return `<div class="panel kc"><h4><span class="p-${s}">${LB[s]}</span><span>${L.length}</span></h4>${L.length?L.map(o=>`<div class="ko"><div class="h"><span>#${o.number} · Table ${o.table_number}${typeof tblTag==='function'?tblTag(o.table_number):''}</span><span class="tm ${ago(o)>15&&s!=='completed'?'late':''}">${ago(o)} min</span></div><ul>${o.order_items.map(x=>`<li>${x.qty}× ${esc(x.name)}</li>`).join('')}</ul>${payRow(o)}<button class="linkb" data-bill="${o.id}" style="text-align:left">View bill</button>${s!=='completed'?` · <button class="linkb" data-edit="${o.id}">Edit</button>${s!=='new'||true?` · <button class="linkb" data-cancel="${o.id}" style="color:var(--bad)">Cancel</button>`:''}`:''}<div class="bs">${i?`<button class="btn ghost" data-k="back" data-id="${o.id}">Back</button>`:''}${i<3?`<button class="btn" data-k="adv" data-id="${o.id}">${NX[i]}</button>`:''}</div></div>`).join(''):'<p class="empty">No orders here</p>'}</div>`}).join('')}</div>`;
+  return `<div class="panel kc"><h4><span class="p-${s}">${LB[s]}</span><span>${L.length}</span></h4>${L.length?L.map(o=>`<div class="ko"><div class="h"><span>#${o.number} · ${o.order_type==='takeaway'?'PICKUP · '+esc(o.cust_name||'')+' '+esc(o.cust_phone||''):'Table '+o.table_number+(typeof tblTag==='function'?tblTag(o.table_number):'')}</span><span class="tm ${ago(o)>15&&s!=='completed'?'late':''}">${ago(o)} min</span></div><ul>${o.order_items.map(x=>`<li>${x.qty}× ${esc(x.name)}</li>`).join('')}</ul>${payRow(o)}<button class="linkb" data-bill="${o.id}" style="text-align:left">View bill</button>${s!=='completed'?` · <button class="linkb" data-edit="${o.id}">Edit</button>${s!=='new'||true?` · <button class="linkb" data-cancel="${o.id}" style="color:var(--bad)">Cancel</button>`:''}`:''}<div class="bs">${i?`<button class="btn ghost" data-k="back" data-id="${o.id}">Back</button>`:''}${i<3?`<button class="btn" data-k="adv" data-id="${o.id}">${NX[i]}</button>`:''}</div></div>`).join(''):'<p class="empty">No orders here</p>'}</div>`}).join('')}</div>`;
   bindCalls();bindTools();$$('[data-k]').forEach(b=>b.onclick=()=>run(b,async()=>{const o=orders.find(x=>x.id===b.dataset.id),n=ST[ST.indexOf(o.status)+(b.dataset.k==='adv'?1:-1)];must(await DB.sb.from('orders').update({status:n}).eq('id',o.id));o.status=n;draw()}))}
 
 /* ---------- menu ---------- */
@@ -112,11 +112,11 @@ function drawCard(t,scale){const W=1200,H=1700,c=document.createElement('canvas'
   let y=wrapText(x,R.name.toUpperCase(),W-260,'700 78px Georgia,serif',92,230,W/2);
   x.fillStyle='#7a5a20';y=wrapText(x,[R.address,R.city].filter(Boolean).join(', '),W-300,'400 36px Arial,sans-serif',46,y+10,W/2);
   x.fillStyle='#b8893a';x.fillRect(W/2-90,y+30,180,4);
-  x.fillStyle='#14110c';x.font='700 120px Georgia,serif';x.fillText('TABLE '+t.number,W/2,y+190);
+  x.fillStyle='#14110c';x.font='700 120px Georgia,serif';x.fillText(t.number==='pickup'?'PICKUP':'TABLE '+t.number,W/2,y+190);
   const q=qrcode(0,'M');q.addData(guestUrl(t.number));q.make();const n=q.getModuleCount(),S=620,m=Math.floor(S/n),sz=m*n,ox=(W-sz)/2,oy=y+250;
   x.fillStyle='#fff';x.fillRect(ox-30,oy-30,sz+60,sz+60);x.strokeStyle='#b8893a';x.lineWidth=4;x.strokeRect(ox-30,oy-30,sz+60,sz+60);x.fillStyle='#000';
   for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(ox+k*m,oy+r*m,m,m);
-  x.fillStyle='#14110c';x.font='700 44px Arial,sans-serif';x.fillText('SCAN TO VIEW MENU & ORDER',W/2,oy+sz+110);
+  x.fillStyle='#14110c';x.font='700 44px Arial,sans-serif';x.fillText((t.number==='pickup'?'SCAN TO ORDER FOR PICKUP':'SCAN TO VIEW MENU & ORDER'),W/2,oy+sz+110);
   x.fillStyle='#7a5a20';const qt=R.quote||QUOTES[0];wrapText(x,'\u201C'+qt+'\u201D',W-300,'italic 44px Georgia,serif',58,oy+sz+190,W/2);
   x.fillStyle='#b8893a';x.font='400 30px Arial,sans-serif';x.fillText('P O W E R E D   B Y   D I N E O S',W/2,H-110);
   return c}
