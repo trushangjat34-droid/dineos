@@ -50,5 +50,5 @@
     SFX.play('tick',idx(el));
   },true);
   document.addEventListener('DOMContentLoaded',function(){paint();
-    if(!document.getElementById('snd')){var b=document.createElement('button');b.id='snd';b.className='ib';b.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:60;background:#0d0d0c';document.body.appendChild(b);paint()}});
+    if(!document.getElementById('snd')){var b=document.createElement('button');b.id='snd';b.className='ib';b.style.cssText='position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:60;background:var(--char)';document.body.appendChild(b);paint()}});
 })();

@@ -1,14 +1,14 @@
 /* DINEOS theme: dark, light or follow the phone. Saved on this device. Animated switch with a soft sound. */
 (function(){
   var KEY='dineos-theme',MQ=window.matchMedia?matchMedia('(prefers-color-scheme: light)'):null;
-  var CSS='html[data-theme="light"]{--ink:#faf6ec;--graph:#f3ecdb;--char:#ffffff;--char2:#f1e8d3;--line:rgba(110,80,20,.2);--line2:rgba(110,80,20,.42);--gold:#8f6a1c;--gold-hi:#6b4c0e;--gold-lo:#b08a3e;--tx:#1d1a14;--mut:#645a45;--ok:#237a4a;--warn:#a96a0b;--bad:#b73528;--info:#2a5f9c;color-scheme:light}'
+  var CSS='html[data-theme="light"]{--glass:rgba(250,246,236,.94);--bar:#fffdf8;--sheet:#fffdf8;--field:#fff;--ink:#faf6ec;--graph:#f3ecdb;--char:#ffffff;--char2:#f1e8d3;--line:rgba(110,80,20,.2);--line2:rgba(110,80,20,.42);--gold:#8f6a1c;--gold-hi:#6b4c0e;--gold-lo:#b08a3e;--tx:#1d1a14;--mut:#645a45;--ok:#237a4a;--warn:#a96a0b;--bad:#b73528;--info:#2a5f9c;color-scheme:light}'
   +'html[data-theme="light"] body{background:var(--ink);color:var(--tx)}'
   +'html[data-theme="light"] .gold{background:linear-gradient(100deg,#7a560f,#a37a22 45%,#6b4c0e 80%);-webkit-background-clip:text;background-clip:text;color:transparent}'
-  +'html[data-theme="light"] .hd{background:rgba(250,246,236,.86)}'
-  +'html[data-theme="light"] #nav{background:rgba(250,246,236,.98)}'
-  +'html[data-theme="light"] input,html[data-theme="light"] select,html[data-theme="light"] textarea{background:#fff}'
+    +'html[data-theme="light"] input,html[data-theme="light"] select,html[data-theme="light"] textarea{background:#fff}'
   +'html[data-theme="light"] .mk,html[data-theme="light"] .node,html[data-theme="light"] .toast,html[data-theme="light"] .tip,html[data-theme="light"] .ph-bar,html[data-theme="light"] .qrb{background:#fff;color:var(--tx);box-shadow:0 10px 30px -12px rgba(60,40,0,.3)}'
   +'html[data-theme="light"] .welc{background:radial-gradient(circle at 50% 40%,#fff8e6,#f1e8d3 70%)}'
+  +'html[data-theme="light"] .top h1{background:linear-gradient(100deg,#6b4c0e,#8f6a1c 50%,#5a3f08)!important;-webkit-background-clip:text!important;background-clip:text!important}'
+  +'body:has(.sheet) #snd{display:none}#snd{transition:bottom .25s}body:has(.cbar) #snd{bottom:calc(132px + env(safe-area-inset-bottom,0px))!important}body:has(.nav) #snd{bottom:calc(72px + env(safe-area-inset-bottom,0px))!important}body:has(.cbar) .nav~#snd,body:has(.cbar) #snd{bottom:calc(132px + env(safe-area-inset-bottom,0px))!important}'
   +'html[data-theme="light"] .btn{color:#fff}'
   +'html[data-theme="light"] .btn.ghost{color:var(--gold-hi)}'
   +'html[data-theme="light"] [style*="#12100d"],html[data-theme="light"] [style*="#0b0a08"],html[data-theme="light"] [style*="#0e0d0b"],html[data-theme="light"] [style*="#14120f"],html[data-theme="light"] [style*="#0d0d0c"]{background:var(--char)!important}'
@@ -27,6 +27,7 @@
   +'::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}'
   +'::view-transition-new(root){animation:thmreveal .6s ease-out both}'
   +'@keyframes thmreveal{from{clip-path:circle(0 at var(--tx0,95%) var(--ty0,5%))}to{clip-path:circle(150% at var(--tx0,95%) var(--ty0,5%))}}'
+  +'@media (max-width:520px){.hd .brand span{display:none}.hd-r{gap:6px!important}#lgsel{padding:0 4px!important;max-width:78px;font-size:.72rem!important}.hd-r .btn.sm{padding-left:.7em;padding-right:.7em}}'
   +'@media print{.thm{display:none!important}}'
   +'@media (prefers-reduced-motion:reduce){.thm i,.thm button,.thm svg{transition:none;animation:none}::view-transition-new(root){animation:none}}';
   var st=document.createElement('style');st.id='theme-css';st.textContent=CSS;(document.head||document.documentElement).appendChild(st);
