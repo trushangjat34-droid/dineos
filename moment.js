@@ -119,11 +119,13 @@
 
   /* ---------- card on the tracking screen ---------- */
   function inject(){
-    if(!enabled())return;var fb=document.getElementById('fbk');if(!fb||document.getElementById('mm'))return;
+    if(!enabled())return;var fb=document.getElementById('fbk'),host=null,before=null;
+    if(fb){host=fb.parentNode;before=fb}else{var pg=typeof tab!=='undefined'&&tab==='me'&&typeof acct!=='undefined'&&acct.bill==null?document.querySelector('#pane .pg'):null;if(pg){host=pg;before=pg.firstChild}}
+    var cur=document.getElementById('mm');if(cur&&host&&cur.parentNode===host)return;if(cur&&!host)cur.remove();if(!host)return;if(cur)cur.remove();
     var d=document.createElement('div');d.id='mm';
     d.innerHTML='<div class="mmc"><div class="mmi" aria-hidden="true">📸</div><div style="min-width:0"><b>Capture your moment</b><p>Snap your table, pick a filter and a frame, then share it on Instagram.</p><button class="mmb" id="mmcam" type="button">Open camera</button><button class="mml" id="mmgal" type="button">Choose from gallery</button></div></div>'
       +'<input id="mmf1" type="file" accept="image/*" capture="environment" hidden><input id="mmf2" type="file" accept="image/*" hidden>';
-    fb.parentNode.insertBefore(d,fb);
+    host.insertBefore(d,before);
     document.getElementById('mmcam').onclick=function(){ac();tick();document.getElementById('mmf1').click()};
     document.getElementById('mmgal').onclick=function(){ac();tick();document.getElementById('mmf2').click()};
     ['mmf1','mmf2'].forEach(function(id){document.getElementById(id).onchange=function(e){var f=e.target.files&&e.target.files[0];e.target.value='';if(f)start(f)}})}
