@@ -14,6 +14,27 @@
   var _m=vMenu;
   vMenu=function(){_m();if(role!=='owner')return;var a=document.querySelector('#mxp')||document.querySelector('#addc');if(!a||document.querySelector('#mimp'))return;
     var b=document.createElement('button');b.className='btn ghost sm';b.id='mimp';b.textContent='Upload menu (CSV)';a.parentNode.insertBefore(b,a);b.onclick=importDlg};
+  /* ---- bulk delete (Menu tab) ---- */
+  var SEL=null;
+  var _m2=vMenu;
+  vMenu=function(){_m2();if(role!=='owner'||!items.length)return;var a=document.querySelector('#mimp')||document.querySelector('#addc');if(!a||document.querySelector('#msel'))return;
+    var b=document.createElement('button');b.className='btn ghost sm';b.id='msel';b.textContent=SEL?'Done selecting':'Select dishes';a.parentNode.insertBefore(b,a);
+    b.onclick=function(){SEL=SEL?null:new Set();vMenu()};
+    if(!SEL)return;
+    document.querySelectorAll('[data-di]').forEach(function(d){var row=d.closest('.irow');if(!row)return;var id=d.dataset.di;d.style.display='none';
+      var cb=document.createElement('input');cb.type='checkbox';cb.className='dsel';cb.checked=SEL.has(id);cb.setAttribute('aria-label','Select dish');cb.style.cssText='width:22px;height:22px;flex:none;margin-right:12px;accent-color:#d9b46a';
+      cb.onchange=function(){cb.checked?SEL.add(id):SEL.delete(id);bar()};row.style.alignItems='center';row.insertBefore(cb,row.firstChild)});
+    var bx=document.createElement('div');bx.id='selbar';bx.style.cssText='position:sticky;bottom:0;z-index:5;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 14px;margin:0 0 16px;background:var(--sheet);border:1px solid var(--gold);border-radius:12px';
+    bx.innerHTML='<b id="selc" style="flex:1;min-width:90px"></b><button class="btn ghost sm" id="sela">Select all</button><button class="btn sm" id="seld" style="background:var(--bad);color:#fff;border-color:var(--bad)">Delete</button>';
+    document.querySelector('#view').appendChild(bx);
+    function bar(){$('#selc').textContent=SEL.size+' of '+items.length+' selected';$('#seld').disabled=!SEL.size;$('#sela').textContent=SEL.size===items.length?'Clear':'Select all'}
+    bar();
+    $('#sela').onclick=function(){if(SEL.size===items.length)SEL.clear();else items.forEach(function(i){SEL.add(i.id)});document.querySelectorAll('.dsel').forEach(function(c,k){});vMenu()};
+    $('#seld').onclick=function(){var n=SEL.size,ids=Array.from(SEL);
+      confirmDel(n===items.length?'your WHOLE menu ('+n+' dishes)':n+' dish'+(n>1?'es':''),async function(){
+        for(var i=0;i<ids.length;i+=100){must(await DB.sb.from('items').delete().in('id',ids.slice(i,i+100)).eq('restaurant_id',R.id))}
+        SEL=null;await loadAll();vMenu();toast(n+' deleted','ok')})}};
+
   function importDlg(){
     modal('<h3>Upload your menu</h3><p class="hint" style="margin:8px 0 12px">Fill a spreadsheet with these columns, save it as CSV, and upload it. Dishes with the same name in the same category are updated; others are added.</p><div class="acts2" style="margin-bottom:12px"><button class="btn ghost sm" id="mtpl">Download template</button></div><div class="fld"><label for="mfile">CSV file</label><input id="mfile" type="file" accept=".csv,text/csv"></div><div id="mprev"></div><div class="acts2"><button class="btn" id="mgo" disabled>Import</button><button class="btn ghost" id="mcl">Close</button></div>');
     var rows=[];$('#mcl').onclick=close;
@@ -39,10 +60,16 @@
   vRest=function(){_r();if(role!=='owner')return;var v=document.querySelector('#view');if(!v||v.querySelector('#v16box'))return;
     var d=document.createElement('div');d.id='v16box';
     d.innerHTML='<div class="panel" style="padding:20px;margin-top:20px"><p class="eyebrow">Google review link</p><p class="hint" style="margin:8px 0 12px">Guests who rate you 4 or 5 stars see a "Rate us on Google" button that opens this link.</p><div class="fld"><label for="rvu">Link</label><input id="rvu" inputmode="url" placeholder="https://g.page/r/…" value="'+esc(R.review_url||'')+'"></div><button class="btn sm" id="rvs">Save link</button></div>'
+     +'<div class="panel" style="padding:20px;margin-top:20px"><p class="eyebrow">Photo moments (Instagram)</p><p class="hint" style="margin:8px 0 12px">Guests can take a photo of their table, add a filter and your branded frame, and share it on Instagram. It is free marketing for you. Photos stay on the guest phone.</p><label class="chk"><input id="mmon" type="checkbox" '+(R.moments_on===false?'':'checked')+'>Let guests capture moments</label><div class="fld"><label for="mmh">Your Instagram name</label><input id="mmh" maxlength="40" placeholder="yourcafe" autocapitalize="none" value="'+esc(R.insta_handle||'')+'"><small class="hint">Without the @. It is printed on the photo so guests tag you.</small></div><div class="fld"><label for="mmt">Hashtags (optional)</label><input id="mmt" maxlength="120" placeholder="#yourcafe #pune #foodie" autocapitalize="none" value="'+esc(R.moment_tags||'')+'"><small class="hint">Up to 5. They are added to the caption.</small></div><button class="btn sm" id="mms">Save</button><p class="hint" id="mmst" style="margin-top:12px"></p></div>'
      +'<div class="panel" style="padding:20px;margin-top:20px"><div class="bar" style="margin:0 0 10px"><p class="eyebrow">Offers and coupons</p><button class="btn sm" id="cpn">New offer</button></div><div id="cpl"><p class="hint">Loading…</p></div></div>'
      +'<div class="panel" style="padding:20px;margin-top:20px"><p class="eyebrow">Guest feedback</p><div id="fbl"><p class="hint">Loading…</p></div></div>';
     v.appendChild(d);
     $('#rvs').onclick=function(){run($('#rvs'),async function(){var u=$('#rvu').value.trim();if(u&&!/^https:\/\/\S+$/.test(u))throw new Error('The link must start with https://');must(await DB.sb.from('restaurants').update({review_url:u||null}).eq('id',R.id));R.review_url=u||null;toast('Saved','ok')})};
+    $('#mms').onclick=function(){run($('#mms'),async function(){var h=$('#mmh').value.trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i,'').replace(/[\/?].*$/,'').replace(/^@/,'');
+      if(h&&!/^[A-Za-z0-9._]{1,30}$/.test(h))throw new Error('Instagram name: letters, numbers, dot and underscore only');
+      var tg=($('#mmt').value.match(/[A-Za-z0-9_\u0900-\u0DFF]+/g)||[]).slice(0,5).map(function(x){return '#'+x}).join(' ');
+      must(await DB.sb.from('restaurants').update({moments_on:$('#mmon').checked,insta_handle:h||null,moment_tags:tg||null}).eq('id',R.id));R.moments_on=$('#mmon').checked;R.insta_handle=h||null;R.moment_tags=tg||null;$('#mmh').value=h;$('#mmt').value=tg;toast('Saved','ok')})};
+    DB.sb.rpc('moment_stats',{p_rid:R.id}).then(function(r){var e=$('#mmst');if(!e||r.error||!r.data)return;var d=r.data;e.textContent=d.total?d.total+' moments created ('+d.shared+' shared) · '+d.week+' this week':'No moments yet. They will show here.'},function(){});
     $('#cpn').onclick=function(){cpForm()};loadCoupons();loadFeedback()};
   async function loadCoupons(){var el=$('#cpl');if(!el)return;var r=await DB.sb.from('coupons').select('*').eq('restaurant_id',R.id).order('created_at',{ascending:false});if(!$('#cpl'))return;
     if(r.error){el.innerHTML='<p class="hint">Not available right now.</p>';return}

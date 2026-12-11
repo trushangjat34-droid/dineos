@@ -3,7 +3,7 @@ body{padding-top:0}
 .hero2{position:relative;min-height:calc(100svh - 0px);display:grid;align-items:center;padding:calc(68px + env(safe-area-inset-top,0px) + 30px) 0 60px;overflow:hidden;text-align:center}
 .hero2::before{content:"";position:absolute;left:50%;top:38%;width:min(1100px,150vw);aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(217,180,106,.22),rgba(217,180,106,.05) 55%,transparent);pointer-events:none}
 .hero2 .wrap{position:relative;display:grid;justify-items:center;gap:22px}
-.hero2 .emb{width:min(60vw,300px);-webkit-mask-image:radial-gradient(closest-side,#000 68%,transparent);mask-image:radial-gradient(closest-side,#000 68%,transparent);animation:float 7s ease-in-out infinite}
+.hero2 .emb{width:min(60vw,300px);;filter:drop-shadow(0 0 26px rgba(240,200,110,.4));animation:float 7s ease-in-out infinite}
 @keyframes float{50%{transform:translateY(-10px)}}
 .hero2 h1{font:400 clamp(1.7rem,5.4vw,3.8rem)/1.14 var(--fd);text-transform:uppercase;max-width:16ch}
 .hero2 .lead{max-width:46ch;margin-inline:auto}

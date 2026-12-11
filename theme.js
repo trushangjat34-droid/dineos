@@ -3,6 +3,7 @@
   var KEY='dineos-theme',MQ=window.matchMedia?matchMedia('(prefers-color-scheme: light)'):null;
   var CSS='html[data-theme="light"]{--glass:rgba(250,246,236,.94);--bar:#fffdf8;--sheet:#fffdf8;--field:#fff;--ink:#faf6ec;--graph:#f3ecdb;--char:#ffffff;--char2:#f1e8d3;--line:rgba(110,80,20,.2);--line2:rgba(110,80,20,.42);--gold:#8f6a1c;--gold-hi:#6b4c0e;--gold-lo:#b08a3e;--tx:#1d1a14;--mut:#645a45;--ok:#237a4a;--warn:#a96a0b;--bad:#b73528;--info:#2a5f9c;color-scheme:light}'
   +'html[data-theme="light"] body{background:var(--ink);color:var(--tx)}'
+  +'html[data-theme="light"] img[src="emblem.webp"]:not(.in-em){content:url(emblem-light.webp);-webkit-mask-image:none!important;mask-image:none!important;filter:drop-shadow(0 2px 3px rgba(110,70,10,.28))!important}html[data-theme="light"] img[src="wordmark.webp"]:not(.in-wm){content:url(wordmark-light.webp);-webkit-mask-image:none!important;mask-image:none!important}'
   +'html[data-theme="light"] .gold{background:linear-gradient(100deg,#7a560f,#a37a22 45%,#6b4c0e 80%);-webkit-background-clip:text;background-clip:text;color:transparent}'
     +'html[data-theme="light"] input,html[data-theme="light"] select,html[data-theme="light"] textarea{background:#fff}'
   +'html[data-theme="light"] .mk,html[data-theme="light"] .node,html[data-theme="light"] .toast,html[data-theme="light"] .tip,html[data-theme="light"] .ph-bar,html[data-theme="light"] .qrb{background:#fff;color:var(--tx);box-shadow:0 10px 30px -12px rgba(60,40,0,.3)}'
