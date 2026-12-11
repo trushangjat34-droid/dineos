@@ -23,7 +23,7 @@
   function auto(){try{return localStorage.getItem(AK)==='1'}catch(e){return false}}
   window.printTicket=function(o){
     var type=o.order_type==='takeaway'?'PICKUP':'TABLE '+o.table_number;
-    var lines=(o.order_items||[]).map(function(i){return '<div class="l"><b>'+i.qty+' x</b> '+esc(i.name)+'</div>'}).join('');
+    var lines=(o.order_items||[]).map(function(i){return '<div class="l"><b>'+i.qty+' x</b> '+esc(i.name)+(i.note?'<div style="font-size:14px;font-weight:700">&gt;&gt; '+esc(i.note)+'</div>':'')+'</div>'}).join('');
     var h='<!doctype html><html><head><meta charset="utf-8"><title>Ticket #'+o.number+'</title><style>@page{size:80mm auto;margin:3mm}body{font:14px/1.35 "Courier New",monospace;width:74mm;margin:0;color:#000}h1{font-size:18px;margin:0;text-align:center}.c{text-align:center}.big{font-size:26px;font-weight:700;text-align:center;margin:4px 0}.l{font-size:17px;margin:4px 0}hr{border:0;border-top:1px dashed #000;margin:6px 0}small{font-size:11px}</style></head><body>'
       +'<h1>'+esc(R.name)+'</h1><div class="c"><small>KITCHEN TICKET</small></div><hr><div class="big">'+type+'</div><div class="c">Order #'+o.number+' · '+new Date(o.created_at).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})+'</div>'
       +(o.order_type==='takeaway'&&(o.cust_name||o.cust_phone)?'<div class="c">'+esc(o.cust_name||'')+' '+esc(o.cust_phone||'')+'</div>':'')+'<hr>'+lines+'<hr><div class="c"><small>Printed '+new Date().toLocaleString('en-IN')+'</small></div></body></html>';

@@ -1,5 +1,5 @@
 /* DINEOS service worker: network first, cache only as an offline fallback for the app shell. Never touches the API. */
-const C='dineos-shell-v9';
+const C='dineos-shell-v10';
 self.addEventListener('install',e=>{self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);

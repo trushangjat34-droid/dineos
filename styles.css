@@ -290,3 +290,25 @@ footer{border-top:1px solid var(--line);padding:60px 0 40px;background:var(--gra
 .p-cancelled{color:var(--bad)}
 
 .payrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0;padding:8px 10px;border:1px dashed var(--bad);font-size:.84rem}.payrow.paid{border:1px solid var(--line2);color:var(--ok)}.payrow .btn.sm{padding:.35em .7em}
+
+/* v16: dish options, notes, offers, feedback */
+.och{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;padding:12px 14px;margin-bottom:8px;border:1px solid var(--line2);background:var(--field);color:var(--tx);font:500 .92rem var(--fb);border-radius:10px;cursor:pointer;min-height:46px}
+.och.on{border-color:var(--gold);background:rgba(217,180,106,.12);color:var(--gold-hi)}
+.och .ob{width:16px;height:16px;flex:none;border:2px solid var(--line2);display:inline-block}
+.och .ob.rd{border-radius:50%}.och .ob.ck{border-radius:4px}
+.och.on .ob{border-color:var(--gold);background:var(--gold);box-shadow:inset 0 0 0 3px var(--field)}
+.och.on .ob.ck{box-shadow:none}
+.och span:nth-of-type(2){flex:1}.och b{font-weight:600;color:var(--gold-hi)}
+.ln{width:100%;margin-top:6px;padding:8px 10px;background:var(--field);border:1px solid var(--line);color:var(--tx);border-radius:8px;font:400 .8rem var(--fb)}
+.ln::placeholder{color:var(--mut)}
+.cpbox{margin:14px 0;padding:14px;border:1px dashed var(--line2);border-radius:12px}
+.cpbox input{flex:1;min-width:0;padding:10px 12px;background:var(--field);border:1px solid var(--line2);color:var(--tx);border-radius:8px;font:600 .9rem var(--fb)}
+.cpok{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--ok);font-size:.88rem}
+.cpl{margin:8px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+.cpl button{padding:6px 10px;border:1px solid var(--line2);background:transparent;color:var(--gold-hi);border-radius:20px;font:600 .72rem var(--fb);cursor:pointer}
+.fbk{margin:16px 0;padding:16px;border:1px solid var(--line2);border-radius:12px;background:var(--char)}
+.fbk textarea{width:100%;margin-top:10px;padding:10px;background:var(--field);border:1px solid var(--line);color:var(--tx);border-radius:8px;font:400 .85rem var(--fb)}
+.stars{display:flex;gap:6px;margin:10px 0}
+.stars button{font-size:2rem;line-height:1;background:none;border:0;color:var(--mut);opacity:.5;cursor:pointer;padding:2px 4px;transition:transform .15s,color .15s}
+.stars button.on{color:var(--gold);opacity:1;transform:scale(1.08)}
+.nt{color:var(--warn);font-weight:600}
