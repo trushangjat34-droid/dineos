@@ -22,9 +22,6 @@
       d.appendChild(sm);ap.parentNode.insertBefore(d,ap);d.appendChild(ap);ap.style.marginTop='0'}
     Array.prototype.forEach.call(v.children,function(c){
       if(tab==='mkt')c.style.display=(c===box)?'':'none';else if(c===box)c.style.display='none'});
-    var h=document.createElement('p');h.className='hint';h.style.margin='24px 0 0';
-    h.textContent=tab==='mkt'?'Everything that brings guests back: rewards, offers, Google reviews, photo moments, music and feedback.':'Your restaurant details, GST, staff and legal details.';
-    v.insertBefore(h,v.firstChild);
     if(tab==='mkt'&&box){var f=box.firstElementChild;if(f)f.style.marginTop='16px'}};
 
   /* ---- Today & Sales ---- */
@@ -33,7 +30,7 @@
   function pills(){var v=q('#view');if(!v||role!=='owner'||v.querySelector('.subtabs'))return;
     var w=document.createElement('div');w.className='subtabs';
     w.innerHTML='<button data-sub="today" class="'+(sub==='today'?'on':'')+'">Today</button><button data-sub="sales" class="'+(sub==='sales'?'on':'')+'">Sales reports</button>';
-    v.insertBefore(w,v.firstChild);
+    var ph=v.querySelector(':scope>.pgh');v.insertBefore(w,ph?ph.nextSibling:v.firstChild);
     w.onclick=function(e){var b=e.target.closest('[data-sub]');if(!b)return;sub=b.dataset.sub;vDash()}}
   vInsights=async function(){await _i.apply(this,arguments);pills()};
   vDash=function(){
