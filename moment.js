@@ -151,6 +151,7 @@
   +'.mmk{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:#d9b46a;color:#150f03;padding:10px 16px;border-radius:24px;font:600 .8rem system-ui,sans-serif;max-width:88%;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.5)}'
   +'.mml2{font:700 .62rem system-ui,sans-serif;letter-spacing:.14em;color:#8a7c5a;text-transform:uppercase;margin:6px 2px 2px}'
   +'.mmv canvas{touch-action:none;cursor:grab}.mmhint{flex:none;align-self:center;font:500 .68rem system-ui,sans-serif;color:#7d7258;margin-left:4px}'
+  +'.mmcam~*{}.mmo .mmtabs,.mmp .mmtabs{display:flex;gap:6px;margin:0 0 8px}.mmp .mmtabs button{flex:1;background:none;border:1px solid #3a3220;color:#cbbd98;padding:9px 2px;font:600 .78rem system-ui,sans-serif;border-radius:10px;cursor:pointer}.mmp .mmtabs button.on{background:#d9b46a;color:#1a1206;border-color:#d9b46a}.mmg[hidden]{display:none}'
   +'.mmst{flex:none;min-width:48px;height:48px;border-radius:10px;border:1px solid #2f2a1c;background:#14110b;font-size:1.7rem;line-height:1;cursor:pointer;padding:0 8px;display:grid;place-items:center;color:#f4efe2}.mmst.bd{font:800 .66rem system-ui,sans-serif;letter-spacing:.05em;color:#1a1205;background:linear-gradient(135deg,#f6dc9c,#d9a845);border:0;padding:0 12px;white-space:nowrap}'
   +'.mmsel{align-items:center}.mmsel .mmq{padding:8px 14px}'
   +'.mmcam{position:fixed;inset:0;z-index:130;background:#000;color:#fff;display:flex;flex-direction:column;font-family:system-ui,sans-serif;animation:mmin .25s ease}.mmcam *{box-sizing:border-box}'
@@ -228,13 +229,17 @@
     var dishes=((M&&M.items)||[]).slice(0,60).map(function(i){return '<option value="'+esc(i.name)+'"></option>'}).join('');
     o.innerHTML='<div class="mmh"><button id="mmx" type="button">Close</button><b>Your moment</b><span style="width:56px"></span></div>'
      +'<div class="mmv"><canvas id="mmcv"></canvas><div class="mmfl" id="mmfl"></div></div>'
-     +'<div class="mmp"><div class="mml2">Filter</div><div class="mmr" id="mmfs"></div>'
+     +'<div class="mmp"><div class="mmtabs" id="mmtb"><button class="on" data-g="f" type="button">Filters</button><button data-g="s" type="button">Stickers</button><button data-g="r" type="button">Frame</button><button data-g="p" type="button">Photo</button></div><div class="mmg" data-g="f"><div class="mml2">Filter</div><div class="mmr" id="mmfs"></div>'
+     +'<div class="mml2">Effects</div><div class="mmr" id="mmfx">'+EFFECTS.map(function(f){return '<button class="mmq" data-fx="'+f.id+'" type="button">'+f.n+'</button>'}).join('')+'</div>'
+     +'</div><div class="mmg" data-g="s" hidden>'
      +'<div class="mml2">Stickers · tap one, then drag it, pinch to resize</div><div class="mmr" id="mmsc">'+Object.keys(STK).map(function(k){return '<button class="mmq" data-sc="'+k+'" type="button">'+k+'</button>'}).join('')+'</div><div class="mmr" id="mmst"></div>'
      +'<div class="mmr mmsel" id="mmsel" hidden><button class="mmq" data-sa="-" type="button">Smaller</button><button class="mmq" data-sa="+" type="button">Bigger</button><button class="mmq" data-sa="r" type="button">Rotate</button><button class="mmq" data-sa="d" type="button">Delete</button></div>'
-     +'<div class="mml2">Effects</div><div class="mmr" id="mmfx">'+EFFECTS.map(function(f){return '<button class="mmq" data-fx="'+f.id+'" type="button">'+f.n+'</button>'}).join('')+'</div>'
-     +'<div class="mml2">Photo</div><div class="mmr"><button class="mmq" id="mmmir" type="button">Mirror</button><button class="mmq" id="mmrz" type="button">Reset zoom</button><span class="mmhint">Drag the photo to move it, pinch to zoom</span></div>'
+     +'</div><div class="mmg" data-g="r" hidden>'
      +'<div class="mml2">Frame</div><div class="mmr" id="mmfr">'+FRAMES.map(function(f){return '<button class="mmq" data-fr="'+f.id+'" type="button">'+f.n+'</button>'}).join('')+'</div>'
      +'<div class="mml2">Size</div><div class="mmr" id="mmfm">'+FORMATS.map(function(f){return '<button class="mmq" data-fm="'+f.id+'" type="button">'+f.n+'</button>'}).join('')+(handle()?'<button class="mmq" id="mmhd" type="button">@'+esc(handle())+'</button>':'')+'</div>'
+     +'</div><div class="mmg" data-g="p" hidden>'
+     +'<div class="mml2">Photo</div><div class="mmr"><button class="mmq" id="mmmir" type="button">Mirror</button><button class="mmq" id="mmrz" type="button">Reset zoom</button><span class="mmhint">Drag the photo to move it, pinch to zoom</span></div>'
+     +'</div>'
      +'<div class="mmi2"><input id="mmd" list="mmdl" maxlength="40" placeholder="Dish name (optional)" value="'+esc(st.dish)+'"><datalist id="mmdl">'+dishes+'</datalist><input id="mmm" maxlength="32" placeholder="Say something (optional)" value="'+esc(st.msg)+'"></div>'
      +'<div class="mma"><button id="mmsv" type="button">Save</button><button class="pr" id="mmsh" type="button">Share</button></div></div>';
     document.body.appendChild(o);var prevOv=document.documentElement.style.overflow;document.documentElement.style.overflow='hidden';
@@ -282,6 +287,7 @@
     o.querySelector('#mmd').oninput=function(e){st.dish=e.target.value;paint()};o.querySelector('#mmm').oninput=function(e){st.msg=e.target.value;paint()};
     function close(){o.remove();document.documentElement.style.overflow=prevOv;removeEventListener('resize',fitCv)}
     o.querySelector('#mmx').onclick=close;
+    o.querySelector('#mmtb').onclick=function(e){var b=e.target.closest('[data-g]');if(!b)return;o.querySelectorAll('#mmtb button').forEach(function(x){x.classList.toggle('on',x===b)});o.querySelectorAll('.mmg').forEach(function(g){g.hidden=g.dataset.g!==b.dataset.g})};
     function note(t){var k=document.createElement('div');k.className='mmk';k.textContent=t;o.querySelector('.mmv').appendChild(k);setTimeout(function(){k.remove()},3400)}
     function caption(){var r=R(),d=(st.dish||'').trim(),L=[(d?d+' at ':'Dining at ')+(r.name||'')+' 🍽'];if(st.handle&&handle())L.push('@'+handle());if(tags())L.push(tags());return L.join('\n')}
     function copy(t){try{navigator.clipboard&&navigator.clipboard.writeText(t).catch(function(){})}catch(e){}}
