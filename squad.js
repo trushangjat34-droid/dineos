@@ -51,7 +51,24 @@
 .sq .big{width:92px;height:92px;border-radius:50%;margin:8px auto;display:flex;align-items:center;justify-content:center;font:400 2.6rem var(--fd);color:#1a1409;background:radial-gradient(circle at 35% 30%,#fff3c4,#d9b46a 70%);box-shadow:0 8px 20px rgba(0,0,0,.5)}.sq .big.p{animation:pop .5s}@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
 .sq .tk3{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;background:#3a2d14;padding:2px;border-radius:6px}.sq .tk3 button{aspect-ratio:1;border:0;padding:0;background:#fff1c9;color:#7a5a1a;font-weight:800;font-size:clamp(.8rem,4vw,1.15rem);border-radius:3px}.sq .tk3 button.e{background:#2a2112;pointer-events:none}.sq .tk3 button.m{background:#d9b46a;color:#000;box-shadow:inset 0 0 0 2px #fff}.sq .tk3 button.d{outline:2px dashed #fff;outline-offset:-3px}
 .sq .pz{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}.sq .pz button{padding:.6em;font-size:.8rem}.sq .pz button.got{border-color:#22c55e;color:#7fd28c;pointer-events:none}`;
-  document.head.appendChild(st);
+  document.head.appendChild(st);{const s2=document.createElement('style');s2.textContent=`
+.sq .btn{font:600 .95rem Inter,sans-serif;letter-spacing:0;text-transform:none;border-radius:12px;padding:.8em 1em}.sq .btn.sm{padding:.55em 1em;font-size:.85rem}.sq .btn:disabled{opacity:.55}
+.sq .acts2{gap:8px}
+.sq .pchip{background:rgba(255,255,255,.03);transition:box-shadow .2s,border-color .2s}.sq .pchip.turn{animation:pcb 1.6s ease-in-out infinite}@keyframes pcb{50%{box-shadow:0 0 22px rgba(217,180,106,.7)}}
+.sq .dice{display:grid;width:72px;height:72px;padding:11px;box-sizing:border-box;border-radius:18px;background:linear-gradient(145deg,#fffdf6,#e6d8b4);box-shadow:0 10px 22px rgba(0,0,0,.55),inset 0 -4px 0 rgba(0,0,0,.14),inset 0 2px 0 #fff;font-size:2.4rem;place-items:center}
+.sq .dice .pp{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);width:100%;height:100%}.sq .dice .pp i{place-self:center;width:11px;height:11px;border-radius:50%}.sq .dice .pp i.o{background:radial-gradient(circle at 35% 30%,#5a4a2a,#1a1409)}.sq .dice .pp i.o.r{background:radial-gradient(circle at 35% 30%,#f87171,#991b1b)}
+.sq .dice.roll{animation:dr2 .45s ease-in-out infinite}@keyframes dr2{0%{transform:rotate(0) translateY(0)}25%{transform:rotate(-14deg) translateY(-10px)}50%{transform:rotate(10deg) translateY(0)}75%{transform:rotate(-8deg) translateY(-6px)}100%{transform:rotate(0)}}
+.sq #sqd{margin-top:4px;box-shadow:0 6px 18px rgba(217,180,106,.25)}
+.sq .tk{border-width:2px;background-image:radial-gradient(circle at 35% 28%,rgba(255,255,255,.75),rgba(255,255,255,0) 52%);box-shadow:0 4px 7px rgba(0,0,0,.6),inset 0 -4px 5px rgba(0,0,0,.3)}
+.sq .sw,.sq .sb{width:100%;box-sizing:border-box}.sq .lg,.sq .sb{border-radius:16px}.sq{padding-bottom:64px}.sq .lg{border-width:4px}
+.sq .sc .pw i{width:18px;height:18px;border-width:2px;box-shadow:0 3px 6px rgba(0,0,0,.7)}
+.sq .tt{gap:10px;max-width:320px}.sq .tt button{background:linear-gradient(160deg,#1c1710,#120f0a);border:1px solid var(--line2);border-radius:16px;font-size:3.2rem;transition:transform .12s}.sq .tt button:active{transform:scale(.95)}
+.sq .tt .X{color:#f5b400;text-shadow:0 0 16px rgba(245,180,0,.55)}.sq .tt .O{color:#60a5fa;text-shadow:0 0 16px rgba(96,165,250,.55)}.sq .tt button.nw{animation:ttp .22s cubic-bezier(.3,1.6,.5,1)}@keyframes ttp{from{transform:scale(.2);opacity:0}}
+.sq .tt button.w{box-shadow:0 0 0 2px var(--gold),0 0 24px rgba(217,180,106,.5);animation:pcb 1.2s infinite}
+.sq .wcard{text-align:center;margin:12px 0;padding:14px;border:1px solid var(--gold);border-radius:16px;background:linear-gradient(160deg,rgba(217,180,106,.18),rgba(217,180,106,.04));animation:wc .35s ease-out}.sq .wcard b{display:block;font:600 1.5rem "Cormorant Garamond",serif;color:var(--gold-hi)}.sq .wcard small{display:block;margin-top:4px;color:var(--mut)}@keyframes wc{from{transform:scale(.9);opacity:0}}
+.sq .ser{text-align:center;font-size:.8rem;color:var(--mut);margin:4px 0}.sq .ser b{color:var(--gold-hi)}
+@media(prefers-reduced-motion:reduce){.sq *{animation:none!important}}
+`;document.head.appendChild(s2)}
   const sfx=(n,k)=>{try{window.SFX&&SFX.play(n,k)}catch(e){}};
   const rid=()=>{try{let k=sessionStorage.getItem('dineos-pid');if(!k){k=Math.random().toString(36).slice(2,10);sessionStorage.setItem('dineos-pid',k)}return k}catch(e){return Math.random().toString(36).slice(2,10)}};
   function connect(room,me,h){
@@ -178,11 +195,15 @@
       p&&(p.onclick=()=>{const pl=players.slice(1).concat(players[0]),m={t:'start',game:G.game,players:pl,seed:Math.floor(Math.random()*2147483000)+1};net.send(m);begin(m)})}
     function draw(){
       const mine=myIdx();
+      if(over()&&G.winner!=null&&tallyKey!==lastSeed){tallyKey=lastSeed;if(G.winner>=0){const w=players[G.winner];tally[w.id]=(tally[w.id]||0)+1;sfx('success');window.confetti&&window.confetti()}}
       ({ludo:drawLudo,snl:drawSnl,chess:drawChess,ttt:drawTtt,c4:drawC4,quiz:drawQuiz})[G.game](mine);wire()}
     const dieFace=v=>v?'⚀⚁⚂⚃⚄⚅'[v-1]:'🎲';
-    const winLine=()=>G.winner!=null&&G.winner>=0?`<p class="msg"><b>${esc(players[G.winner].name)} wins! 🏆</b></p>`:G.winner===-1?'<p class="msg"><b>It is a draw.</b></p>':'';
+    let tally={},tallyKey=null;
+    const serLine=()=>{const t=players.reduce((n,p)=>n+(tally[p.id]||0),0);return t?`<p class="ser">Series: ${players.map(p=>esc(p.name)+' <b>'+(tally[p.id]||0)+'</b>').join(' · ')}</p>`:''};
+    const winLine=()=>G.winner!=null&&G.winner>=0?`<div class="wcard"><b>👑 ${esc(players[G.winner].name)} wins!</b>${serLine()}</div>`:G.winner===-1?`<div class="wcard"><b>It is a draw</b>${serLine()}</div>`:'';
     function rollBtn(mine){const t=G.turn,can=mine===t&&!busy&&G.winner==null&&(G.game==='snl'||G.phase==='roll');return `<button class="btn" id="sqd" style="width:100%" ${can?'':'disabled'}>${G.winner!=null?'Game over':busy?'Rolling…':mine===t?(G.game==='ludo'&&G.phase==='move'?'Choose a token':'Roll the dice 🎲'):'Waiting for '+esc(players[t].name)}</button>`}
-    const diceHtml=v=>`<div class="dice ${rolling?'roll':''}">${dieFace(v)}</div>`;
+    const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+    const diceHtml=v=>`<div class="dice ${rolling?'roll':''}">${v&&PIPS[v]?'<div class="pp">'+[0,1,2,3,4,5,6,7,8].map(i=>`<i class="${PIPS[v].indexOf(i)>=0?'o'+(v===1?' r':''):''}"></i>`).join('')+'</div>':'🎲'}</div>`;
     /* ---- ludo ---- */
     function drawLudo(mine){
       const cls={},tk={};let i,j,k;
@@ -219,7 +240,7 @@
       $$('[data-sq]',el).forEach(b=>b.onclick=()=>{if(G.winner!=null||mine!==turn)return;const s=b.dataset.sq,p=chess.get(s);if(sel&&moves.indexOf(s)>=0){send({k:'mv',f:sel,to:s});return}sel=p&&p.color===chess.turn()?s:null;draw()})}
     /* ---- tic-tac-toe ---- */
     function drawTtt(mine){
-      const h='<div class="tt">'+G.board.map((v,i)=>`<button data-i="${i}" class="${v===0?'X':v===1?'O':''} ${G.line&&G.line.indexOf(i)>=0?'w':''}" aria-label="Square ${i+1}">${v===0?'✕':v===1?'◯':''}</button>`).join('')+'</div>';
+      const h='<div class="tt">'+G.board.map((v,i)=>`<button data-i="${i}" class="${v===0?'X':v===1?'O':''} ${G.line&&G.line.indexOf(i)>=0?'w':''} ${G.last===i&&G.winner==null?'nw':''}" aria-label="Square ${i+1}">${v===0?'✕':v===1?'◯':''}</button>`).join('')+'</div>';
       el.innerHTML=head()+h+winLine()+`<p class="msg">${G.winner==null?(mine===G.turn?'Your turn. You are '+(mine?'◯':'✕')+'.':'Waiting for '+esc(players[G.turn].name)+'.'):''}</p>`+foot();
       $$('[data-i]',el).forEach(b=>b.onclick=()=>{if(G.winner==null&&mine===G.turn)send({k:'mv',i:+b.dataset.i})})}
     /* ---- connect four ---- */
@@ -238,7 +259,7 @@
       el.innerHTML=head()+`<p class="hint" style="text-align:center">Question ${G.q+1} of ${G.qs.length}</p>${rev?'':`<div class="qb"><i style="animation-delay:-${el0}s"></i></div>`}<p class="qq">${esc(Q.q)}</p>`+Q.o.map((o,i)=>`<button class="qo ${rev?(i===Q.a?'ok':mineA&&mineA.o===i?'no':''):mineA&&mineA.o===i?'me':''}" data-o="${i}" ${rev||mineA?'disabled':''}>${esc(o)}</button>`).join('')+`<p class="msg">${rev?(mineA&&mineA.o===Q.a?'Correct! 🎉':mineA?'Not this time.':'Too slow.'):mineA?'Locked in. Waiting for the others… ('+Object.keys(G.ans[G.q]).length+'/'+G.n+')':'Be quick. Faster answers score more.'}</p>`+foot();
       $$('[data-o]',el).forEach(b=>b.onclick=()=>sendEv({k:'ans',q:G.q,o:+b.dataset.o,ms:Date.now()-qStart}))}
     home();
-    function leaveRoom(){clearT();if(net){try{net.leave()}catch(e){}net=null}G=null;chess=null;sel=null;VP=null}
+    function leaveRoom(){tally={};tallyKey=null;clearT();if(net){try{net.leave()}catch(e){}net=null}G=null;chess=null;sel=null;VP=null}
     return{destroy:leaveRoom}
   }}
 })();
