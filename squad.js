@@ -11,7 +11,7 @@
     ttt:{name:'Tic-Tac-Toe',min:2,max:2,icon:'❌',blurb:'Three in a row wins. One minute.',grp:'b'},
     c4:{name:'Connect Four',min:2,max:2,icon:'🔴',blurb:'Drop discs. Connect four to win.',grp:'b'},
     tyc:{name:'City Tycoon',min:2,max:4,icon:'🏙️',blurb:'Buy Indian cities, collect rent, build up. 14 rounds. Richest player wins.',grp:'b'},
-    quiz:{name:'Quiz Race',min:2,max:8,icon:'🧠',blurb:'10 questions. Right and fast scores most.',grp:'g'}};
+    quiz:{name:'Quiz Battle',min:2,max:8,icon:'🧠',blurb:'Pick a topic. 440+ questions, fresh every time. Right and fast scores most.',grp:'g'}};
   const st=document.createElement('style');st.textContent=`
 .sq .gcard{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:12px;border:1px solid var(--line);background:none;color:var(--tx);margin-bottom:8px}.sq .gcard.on{border-color:var(--gold);background:rgba(217,180,106,.1)}.sq .gcard i{font-style:normal;font-size:1.7rem;width:2.2rem;text-align:center}.sq .gcard b{display:block;font-weight:600}.sq .gcard small{color:var(--mut)}
 .sq .grp{font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin:14px 0 8px}
@@ -77,6 +77,7 @@
 .sq .tc .tks{position:absolute;left:0;right:0;bottom:2px;display:flex;justify-content:center;gap:1px;flex-wrap:wrap}.sq .tc .tks i{width:9px;height:9px;border-radius:50%;border:1.5px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.6)}
 .sq .tmid{grid-area:2/2/8/8;background:radial-gradient(circle at 50% 30%,#2a2112,#17120a);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;text-align:center}
 .sq .tmid .dd{display:flex;gap:10px}.sq .tmid .dice{width:52px;height:52px;padding:8px;margin:4px 0;border-radius:13px}.sq .tmid .dice .pp i{width:8px;height:8px}
+.sq .qopt{display:flex;flex-wrap:wrap;gap:6px}.sq .qopt button{border:1px solid var(--line);border-radius:99px;background:none;color:var(--mut);padding:.35em .85em;font-size:.78rem}.sq .qopt button.on{border-color:var(--gold);color:var(--gold-hi);background:rgba(217,180,106,.1)}
 .sq .tn{font-size:.82rem;min-height:2.6em;color:var(--tx);margin:6px 0 0}.sq .tn b{color:var(--gold-hi)}
 .sq .tinf{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font-size:.82rem}.sq .tinf b{display:block;margin-bottom:2px}.sq .tinf i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}.sq .tinf span{color:var(--mut)}
 .sq .tbuy{text-align:center;margin-bottom:8px}.sq .tbuy b{display:block;font:600 1.3rem "Cormorant Garamond",serif;color:var(--gold-hi)}.sq .tbuy span{color:var(--mut);font-size:.85rem}
@@ -113,7 +114,7 @@
   window.Squad={mount(el,ctx){
     const me={id:rid(),name:''};let nick='';try{nick=localStorage.getItem('dineos-nick')||''}catch(e){}
     let pick='ludo',net=null,isHost=false,code='',roster=[],G=null,players=[],chess=null,sel=null,leftMsg='',lastSeed=null;
-    let tsel=null,VP=null,busy=false,dieShow=0,rolling=false,timers=[],marks={},qStart=0,myAns=null;
+    let qCat='all',qN=10,tsel=null,VP=null,busy=false,dieShow=0,rolling=false,timers=[],marks={},qStart=0,myAns=null;
     el.classList.add('sq');
     const clearT=()=>{timers.forEach(t=>{clearTimeout(t);clearInterval(t)});timers=[]};
     const at=(ms,f)=>{const t=setTimeout(f,ms);timers.push(t);return t};
@@ -127,14 +128,19 @@
       $('#sqg',el).onclick=()=>{nm();const c=$('#sqj',el).value.trim().toUpperCase();if(c.length!==4){ctx.toast&&ctx.toast('Enter the 4-letter code','bad');return}code=c;isHost=false;enter()}}
     function enter(){leftMsg='';roster=[];G=null;el.innerHTML='<p class="hint">Connecting…</p>';
       net=connect('dineos-'+ctx.slug+'-'+code,me,{ready:track=>track({id:me.id,name:me.name,host:isHost,game:pick}),presence:l=>{roster=l;if(!G)lobby()},msg:onMsg,error:()=>{leftMsg='Could not connect. Check your internet and try again.';home()}})}
+    const QC={all:'Everything',I:'India',F:'Food',M:'Movies & music',S:'Sports',N:'Science & nature',H:'History & people',W:'World',B:'Brain teasers'};
+    const quizOpts=()=>`<p class="hint" style="margin:10px 0 4px;text-align:left">Topic</p><div class="qopt">${Object.keys(QC).map(k=>`<button data-qc="${k}" class="${qCat===k?'on':''}">${QC[k]}</button>`).join('')}</div><p class="hint" style="margin:10px 0 4px;text-align:left">Questions</p><div class="qopt">${[10,15,20].map(k=>`<button data-qn="${k}" class="${qN===k?'on':''}">${k}</button>`).join('')}</div>`;
     function lobby(){
-      const host=roster.find(p=>p.host),game=isHost?pick:(host&&host.game)||'ludo',g=GAMES[game],n=roster.length,ok=n>=g.min&&n<=g.max;
-      el.innerHTML=`<p class="eyebrow" style="text-align:center">${g.icon} ${g.name}</p><div class="code">${code}</div><p class="hint" style="text-align:center;margin-bottom:12px">Share the code, or send an invite link.</p><div class="invr"><button class="btn sm" id="sqw">Invite on WhatsApp</button><button class="btn ghost sm" id="sqcp">Copy link</button></div>${roster.map(p=>`<div class="pl"><span>${esc(p.name)}${p.id===me.id?' (you)':''}</span>${p.host?'<span class="hint">room owner</span>':''}</div>`).join('')}<p class="hint" style="margin:12px 0">${n<g.min?`Waiting for ${g.min-n} more player${g.min-n>1?'s':''}…`:n>g.max?`Too many players for this game (max ${g.max}).`:'Everyone is here. Tap Start game.'}</p><button class="btn" id="sqs" style="width:100%" ${ok?'':'disabled'}>${ok?'Start game':`Start game (needs ${g.min} players)`}</button><button class="btn ghost sm" id="sql" style="margin-top:10px">Leave room</button>`;
+      const host=roster.find(p=>p.host),game=isHost?pick:(host&&host.game)||'ludo',g=GAMES[game],n=roster.length,ok=n>=g.min&&n<=g.max&&(game!=='quiz'||isHost);
+      el.innerHTML=`<p class="eyebrow" style="text-align:center">${g.icon} ${g.name}</p><div class="code">${code}</div><p class="hint" style="text-align:center;margin-bottom:12px">Share the code, or send an invite link.</p><div class="invr"><button class="btn sm" id="sqw">Invite on WhatsApp</button><button class="btn ghost sm" id="sqcp">Copy link</button></div>${roster.map(p=>`<div class="pl"><span>${esc(p.name)}${p.id===me.id?' (you)':''}</span>${p.host?'<span class="hint">room owner</span>':''}</div>`).join('')}${game==='quiz'&&isHost?quizOpts():''}<p class="hint" style="margin:12px 0">${n<g.min?`Waiting for ${g.min-n} more player${g.min-n>1?'s':''}…`:n>g.max?`Too many players for this game (max ${g.max}).`:'Everyone is here. Tap Start game.'}</p><button class="btn" id="sqs" style="width:100%" ${ok?'':'disabled'}>${ok?'Start game':game==='quiz'&&!isHost&&n>=g.min?'Waiting for the room owner to start':`Start game (needs ${g.min} players)`}</button><button class="btn ghost sm" id="sql" style="margin-top:10px">Leave room</button>`;
+      if(game==='quiz'){window.DQ&&DQ.loadQB(()=>{});$$('[data-qc]',el).forEach(b=>b.onclick=()=>{qCat=b.dataset.qc;lobby()});$$('[data-qn]',el).forEach(b=>b.onclick=()=>{qN=+b.dataset.qn;lobby()})}
       const link=location.origin+location.pathname+'?r='+encodeURIComponent(ctx.slug)+'&room='+code+'&t='+(ctx.table||1);
       $('#sqw',el).onclick=()=>{window.open('https://wa.me/?text='+encodeURIComponent('Join my '+g.name+' game! Room '+code+'. Tap to play: '+link),'_blank','noopener')};
       $('#sqcp',el).onclick=()=>{const done=()=>ctx.toast&&ctx.toast('Invite link copied');try{navigator.clipboard.writeText(link).then(done,()=>ctx.toast&&ctx.toast(link))}catch(e){ctx.toast&&ctx.toast(link)}};
       $('#sql',el).onclick=home;
-      $('#sqs',el).onclick=()=>{const list=roster.slice().sort((a,b)=>(b.host?1:0)-(a.host?1:0)||(a.id<b.id?-1:1)).slice(0,g.max).map(p=>({id:p.id,name:p.name}));const m={t:'start',game,players:list,seed:Math.floor(Math.random()*2147483000)+1};net.send(m);begin(m)}}
+      $('#sqs',el).onclick=()=>{const list=roster.slice().sort((a,b)=>(b.host?1:0)-(a.host?1:0)||(a.id<b.id?-1:1)).slice(0,g.max).map(p=>({id:p.id,name:p.name}));const m={t:'start',game,players:list,seed:Math.floor(Math.random()*2147483000)+1};
+        if(game==='quiz'){const go=()=>{m.qz={ids:Eng.quizPick(m.seed,qCat,qN,window.DQ?DQ.seenGet():[])};net.send(m);begin(m)};window.DQ?DQ.loadQB(ok=>ok?go():(ctx.toast&&ctx.toast('Could not load questions. Check your internet.'))):go();return}
+        net.send(m);begin(m)}}
     const over=()=>!G||G.winner!=null||G.over===true||G.phase==='over'||(G.game==='chess'&&!!G.over)||(G.game==='quiz'&&G.phase==='over');
     function onMsg(m){
       if(!m)return;
@@ -145,9 +151,10 @@
       else if(m.t==='emo')float(m.e,(players.find(p=>p.id===m.from)||{}).name||'');
       else if(m.t==='bye'){leftMsg=m.name+' left the game.'}}
     function begin(m){
+      if(m.game==='quiz'&&!window.QBANK){window.DQ?DQ.loadQB(()=>begin(m)):0;return}
       clearT();players=m.players;lastSeed=m.seed;const n=players.length,g=m.game;marks={};myAns=null;busy=false;rolling=false;dieShow=0;sel=null;chess=null;
       if(g==='ludo')G=Eng.ludoNew(n);else if(g==='snl')G=Eng.snlNew(n);else if(g==='ttt')G=Eng.tttNew();else if(g==='c4')G=Eng.c4New();else if(g==='tyc'){G=Eng.tycNew(n);tsel=null}
-      else if(g==='quiz'){G=Eng.quizNew(n,m.seed);qStart=Date.now();hostLoop()}
+      else if(g==='quiz'){G=Eng.quizNew(n,m.seed,(m.qz&&m.qz.ids)||Eng.quizPick(m.seed,'all',10,[]));qStart=Date.now();hostLoop()}
       else{G={game:'chess',n:2,turn:0,winner:null,seq:0,over:''};if(window.Chess)chess=new Chess();else{leftMsg='Chess could not load. Check your internet.';home();return}}
       VP=G.pos?JSON.parse(JSON.stringify(G.pos)):null;sfx('on');draw()}
     const myIdx=()=>players.findIndex(p=>p.id===me.id),iHost=()=>players[0]&&players[0].id===me.id;
@@ -202,7 +209,7 @@
       if(!G)return;const from=players.findIndex(p=>p.id===m.from),a=m.a;if(from<0)return;
       if(G.game==='quiz'){
         if(a.k==='ans'){if(Eng.quizAnswer(G,a.q,from,a.o,a.ms)){if(from===myIdx())myAns=a.o;draw()}}
-        else if(a.k==='rev'){if(from===0&&Eng.quizReveal(G,a.q)){G.revAt=Date.now();sfx(G.qs[G.q].a===myAns?'success':'soft');draw()}}
+        else if(a.k==='rev'){if(from===0&&Eng.quizReveal(G,a.q)){G.revAt=Date.now();window.DQ&&DQ.seenAdd([G.qs[G.q].id]);sfx(G.qs[G.q].a===myAns?'success':'soft');draw()}}
         else if(a.k==='next'){if(from===0&&Eng.quizNext(G,a.q)){myAns=null;qStart=Date.now();if(G.phase==='over'){sfx('success');window.confetti&&window.confetti()}else sfx('on');draw()}}}
     }
     function hostLoop(){
@@ -318,9 +325,9 @@
     function drawQuiz(mine){
       const Q=G.qs[G.q];
       if(G.phase==='over'){const order=players.map((p,i)=>({p,i,s:G.scores[i]})).sort((a,b)=>b.s-a.s);
-        el.innerHTML=`<p class="eyebrow" style="text-align:center">Final scores</p><h3 style="text-align:center;margin:8px 0 14px;font:400 1.2rem var(--fd)">${esc(players[G.winner].name)} wins! 🏆</h3>`+order.map((x,k)=>`<div class="lb"><span>${k+1}. ${esc(x.p.name)}${x.p.id===me.id?' (you)':''}</span><b>${x.s}</b></div>`).join('')+foot();return}
+        el.innerHTML=`<p class="eyebrow" style="text-align:center">Quiz Battle results</p><h3 style="text-align:center;margin:8px 0 14px;font:400 1.2rem var(--fd)">${esc(players[G.winner].name)} wins! 🏆</h3>`+order.map((x,k)=>`<div class="lb"><span>${k+1}. ${esc(x.p.name)}${x.p.id===me.id?' (you)':''}</span><b>${x.s}</b></div>`).join('')+foot();return}
       const el0=Math.min(15,(Date.now()-qStart)/1000),rev=G.phase==='reveal',mineA=G.ans[G.q][mine];
-      el.innerHTML=head()+`<p class="hint" style="text-align:center">Question ${G.q+1} of ${G.qs.length}</p>${rev?'':`<div class="qb"><i style="animation-delay:-${el0}s"></i></div>`}<p class="qq">${esc(Q.q)}</p>`+Q.o.map((o,i)=>`<button class="qo ${rev?(i===Q.a?'ok':mineA&&mineA.o===i?'no':''):mineA&&mineA.o===i?'me':''}" data-o="${i}" ${rev||mineA?'disabled':''}>${esc(o)}</button>`).join('')+`<p class="msg">${rev?(mineA&&mineA.o===Q.a?'Correct! 🎉':mineA?'Not this time.':'Too slow.'):mineA?'Locked in. Waiting for the others… ('+Object.keys(G.ans[G.q]).length+'/'+G.n+')':'Be quick. Faster answers score more.'}</p>`+foot();
+      el.innerHTML=head()+`<p class="hint" style="text-align:center">Question ${G.q+1} of ${G.qs.length} · ${QC[Q.c]||''}</p>${rev?'':`<div class="qb"><i style="animation-delay:-${el0}s"></i></div>`}<p class="qq">${esc(Q.q)}</p>`+Q.o.map((o,i)=>`<button class="qo ${rev?(i===Q.a?'ok':mineA&&mineA.o===i?'no':''):mineA&&mineA.o===i?'me':''}" data-o="${i}" ${rev||mineA?'disabled':''}>${esc(o)}</button>`).join('')+`<p class="msg">${rev?(mineA&&mineA.o===Q.a?'Correct! 🎉':mineA?'Not this time.':'Too slow.'):mineA?'Locked in. Waiting for the others… ('+Object.keys(G.ans[G.q]).length+'/'+G.n+')':'Be quick. Faster answers score more.'}</p>`+foot();
       $$('[data-o]',el).forEach(b=>b.onclick=()=>sendEv({k:'ans',q:G.q,o:+b.dataset.o,ms:Date.now()-qStart}))}
     home();
     function leaveRoom(){tally={};tallyKey=null;clearT();if(net){try{net.leave()}catch(e){}net=null}G=null;chess=null;sel=null;VP=null}
