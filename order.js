@@ -4,7 +4,7 @@ const fmt=n=>'₹'+Math.round(+n).toLocaleString('en-IN');
 const Q=new URLSearchParams(location.search),slug=Q.get('r'),pickup=Q.get('t')==='pickup',table=pickup?0:(+Q.get('t')||1),root=$('#root');
 const KEY='dineos-track-'+slug;
 let rw={phone:'',pin:'',pts:null,use:0,msg:''};try{rw.phone=localStorage.getItem('dineos-phone')||''}catch(e){}
-let M=null,cat='all',cart={},open=false,placing=false,poll=null,lastStatus=null,tab='menu',psub='fr',act=null,actKey='';
+let M=null,cat='all',cart={},open=false,placing=false,poll=null,lastStatus=null,tab=(new URLSearchParams(location.search).get('room')?'play':'menu'),psub='fr',act=null,actKey='';
 const acct={phone:rw.phone,pin:'',data:null,msg:'',bill:null,chg:false,busy:false};
 const squadEl=document.createElement('div'),soloEl=document.createElement('div');let squadOn=false,soloOn=false;
 function toast(m,k=''){const t=document.createElement('div');t.className='toast '+k;t.textContent=m;$('#toasts').appendChild(t);window.SFX&&SFX.play(k==='bad'?'error':'tick');setTimeout(()=>t.remove(),3600)}
@@ -106,7 +106,7 @@ function playPane(){
   const pane=$('#pane');pane.innerHTML=banner()+`<div class="pg"><div class="chips2"><button data-ps="fr" class="${psub==='fr'?'on':''}">With friends</button><button data-ps="solo" class="${psub==='solo'?'on':''}">Play alone</button></div><div id="pv"></div></div>`;
   $$('[data-ps]').forEach(b=>b.onclick=()=>{psub=b.dataset.ps;playPane();const bt=$('[data-track]');bt&&(bt.onclick=()=>tracking(act.token))});
   const pv=$('#pv');
-  if(psub==='fr'){if(!squadOn){squadOn=true;if(window.Squad&&window.Eng)Squad.mount(squadEl,{slug,table,toast});else squadEl.innerHTML='<p class="hint">Games could not load. Check your internet and reload.</p>'}pv.appendChild(squadEl)}
+  if(psub==='fr'){if(!squadOn){squadOn=true;if(window.Squad&&window.Eng)Squad.mount(squadEl,{slug,table,toast,room:(Q.get('room')||'').toUpperCase()});else squadEl.innerHTML='<p class="hint">Games could not load. Check your internet and reload.</p>'}pv.appendChild(squadEl)}
   else{if(!soloOn){soloOn=true;Games.mount(soloEl,{state:()=>act&&act.o.has_rewards?{spun:act.o.spun,has_rewards:true,rewards_on:true}:{spun:false,has_rewards:false,rewards_on:!!M.restaurant.rewards},spin:async()=>{const r=await DB.sb.rpc('spin_wheel',{p_token:act.token});return r.error?{error:r.error.message}:r.data},refresh:()=>loadActive()})}pv.appendChild(soloEl)}}
 /* ---- My account tab ---- */
 function mePane(){

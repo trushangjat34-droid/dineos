@@ -32,8 +32,8 @@
     setTimeout(function(){try{f.contentWindow.focus();f.contentWindow.print()}catch(e){}setTimeout(function(){f.remove()},2000)},300)};
   var _k=vKitchen;
   vKitchen=function(){_k();
-    document.querySelectorAll('[data-bill]').forEach(function(b){if(b.parentNode.querySelector('[data-kot]'))return;var t=document.createElement('button');t.className=b.className;t.dataset.kot=b.dataset.bill;t.textContent='Ticket';b.parentNode.insertBefore(t,b.nextSibling)});
-    var v=document.querySelector('#view');if(v&&!v.querySelector('#kotauto')){var l=document.createElement('label');l.className='chk';l.style.cssText='margin-top:16px;display:block';l.innerHTML='<input type="checkbox" id="kotauto" '+(auto()?'checked':'')+'> Print a ticket automatically for every new order on this device';v.insertBefore(l,v.firstChild);
+    document.querySelectorAll('[data-bill]').forEach(function(b){if(b.parentNode.querySelector('[data-kot]'))return;var t=document.createElement('button');t.className=b.className;t.dataset.kot=b.dataset.bill;t.textContent='Kitchen slip';b.parentNode.insertBefore(t,b.nextSibling)});
+    var v=document.querySelector('#view');if(v&&!v.querySelector('#kotauto')){var l=document.createElement('label');l.className='chk';l.style.cssText='margin-top:16px;display:block';l.innerHTML='<input type="checkbox" id="kotauto" '+(auto()?'checked':'')+'> Print a kitchen slip automatically for every new order on this device';v.insertBefore(l,v.firstChild);
       l.querySelector('input').onchange=function(e){try{localStorage.setItem(AK,e.target.checked?'1':'0')}catch(x){}if(e.target.checked)toast('Allow printing when your browser asks. For no print window, use a kitchen printer set as default.','ok')}}};
   document.addEventListener('click',function(e){var b=e.target.closest('[data-kot]');if(!b)return;var o=orders.find(function(x){return x.id===b.dataset.kot});if(o)printTicket(o)});
   var seen=null,_lo=loadOrders;

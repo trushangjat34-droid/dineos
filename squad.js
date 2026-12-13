@@ -1,17 +1,16 @@
-/* Play with friends: Ludo, Snakes & Ladders, Chess, Tic-Tac-Toe, Connect Four, Quiz Race, Tambola.
+/* Play with friends: Ludo, Snakes & Ladders, Chess, Tic-Tac-Toe, Connect Four, Quiz Race.
    Rooms use Supabase Realtime broadcast. Nothing is stored. Rules live in engines.js. */
 (function(){
   const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const COL=['#ef4444','#22c55e','#f5b400','#3b82f6'],PN=['Red','Green','Yellow','Blue'],EMO=['😂','🔥','👏','😎','😱','❤️'];
+  const COL=['#ef4444','#22c55e','#f5b400','#3b82f6'],PN=['Red','Green','Yellow','Blue'],EMO=['😂','🔥','👏','😎','😱','❤️'],PH=['Your turn!','Good game','Nice move','Well played','Hurry up 😄','One more game?','Oops!','Thank you'];
   const GAMES={
     ludo:{name:'Ludo',min:2,max:4,icon:'🎲',blurb:'Roll a 6 to start. Bring all 4 tokens home.',grp:'b'},
     snl:{name:'Snakes & Ladders',min:2,max:4,icon:'🐍',blurb:'Race to 100. Ladders up, snakes down.',grp:'b'},
     chess:{name:'Chess',min:2,max:2,icon:'♞',blurb:'Two players. Full chess rules.',grp:'b'},
     ttt:{name:'Tic-Tac-Toe',min:2,max:2,icon:'❌',blurb:'Three in a row wins. One minute.',grp:'b'},
     c4:{name:'Connect Four',min:2,max:2,icon:'🔴',blurb:'Drop discs. Connect four to win.',grp:'b'},
-    quiz:{name:'Quiz Race',min:2,max:8,icon:'🧠',blurb:'10 questions. Right and fast scores most.',grp:'g'},
-    tam:{name:'Tambola',min:2,max:12,icon:'🎱',blurb:'Numbers are called. Mark your ticket and claim prizes.',grp:'g'}};
+    quiz:{name:'Quiz Race',min:2,max:8,icon:'🧠',blurb:'10 questions. Right and fast scores most.',grp:'g'}};
   const st=document.createElement('style');st.textContent=`
 .sq .gcard{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:12px;border:1px solid var(--line);background:none;color:var(--tx);margin-bottom:8px}.sq .gcard.on{border-color:var(--gold);background:rgba(217,180,106,.1)}.sq .gcard i{font-style:normal;font-size:1.7rem;width:2.2rem;text-align:center}.sq .gcard b{display:block;font-weight:600}.sq .gcard small{color:var(--mut)}
 .sq .grp{font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin:14px 0 8px}
@@ -20,6 +19,12 @@
 .sq .pbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.sq .pchip{padding:.35em .7em;border:1px solid var(--line);font-size:.8rem;display:flex;align-items:center;border-radius:99px}.sq .pchip.turn{border-color:var(--gold);box-shadow:0 0 14px rgba(217,180,106,.45);background:rgba(217,180,106,.08)}
 .sq .msg{text-align:center;color:var(--gold-hi);margin:10px 0;min-height:1.4em}
 .sq .emo{display:flex;justify-content:center;gap:6px;margin-top:12px}.sq .emo button{background:none;border:1px solid var(--line);border-radius:99px;font-size:1.15rem;padding:.2em .55em}
+.sq .ggrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.sq .ggrid .gcard{flex-direction:column;align-items:flex-start;gap:4px;margin:0;padding:14px;border-radius:14px;transition:transform .15s,border-color .15s}.sq .ggrid .gcard:active{transform:scale(.97)}.sq .ggrid .gcard i{font-size:2rem;width:auto;text-align:left}.sq .gbl{margin:10px 0}
+.sq .joinr{display:flex;gap:8px;margin:12px 0}.sq .joinr input{flex:1;min-width:0;text-transform:uppercase;letter-spacing:.3em;text-align:center}
+.sq .invb{border:1px solid var(--gold);background:rgba(217,180,106,.1);border-radius:14px;padding:12px 14px;margin-bottom:12px}.sq .invb b{display:block}.sq .invb em{font-style:normal;color:var(--gold-hi);letter-spacing:.2em}
+.sq .invr{display:flex;gap:8px;justify-content:center;margin-bottom:14px}
+.sq .phr{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}.sq .phr button{background:none;border:1px solid var(--line);color:var(--mut);border-radius:99px;font-size:.76rem;padding:.35em .8em}
+.fl.sp{font-size:1rem;font-weight:600;background:var(--sheet,#1b1710);color:var(--gold-hi);border:1px solid var(--gold);border-radius:99px;padding:.4em .9em;white-space:nowrap}.fl.sp small{display:inline;margin-left:6px;color:var(--mut)}
 .fl{position:fixed;left:50%;bottom:90px;z-index:60;pointer-events:none;text-align:center;animation:flo 2.2s ease-out forwards;font-size:2.6rem}.fl small{display:block;font-size:.7rem;color:var(--gold-hi)}@keyframes flo{from{transform:translate(-50%,0) scale(.6);opacity:0}15%{opacity:1;transform:translate(-50%,-30px) scale(1.15)}to{transform:translate(-50%,-220px) scale(1);opacity:0}}
 .sq .dice{width:64px;height:64px;margin:10px auto;border-radius:14px;background:linear-gradient(145deg,#fff,#e8dcc0);color:#1a1409;display:flex;align-items:center;justify-content:center;font-size:2.6rem;box-shadow:0 6px 16px rgba(0,0,0,.5),inset 0 -3px 0 rgba(0,0,0,.12)}.sq .dice.roll{animation:dr .5s linear infinite}@keyframes dr{0%{transform:rotate(0) scale(1)}50%{transform:rotate(180deg) scale(1.12)}100%{transform:rotate(360deg) scale(1)}}
 .sq .lg{display:grid;grid-template-columns:repeat(14,1fr);gap:1px;background:#3a2a10;border:3px solid #d9b46a;border-radius:8px;padding:1px;aspect-ratio:1;box-shadow:0 8px 24px rgba(0,0,0,.55)}
@@ -74,13 +79,14 @@
   window.Squad={mount(el,ctx){
     const me={id:rid(),name:''};let nick='';try{nick=localStorage.getItem('dineos-nick')||''}catch(e){}
     let pick='ludo',net=null,isHost=false,code='',roster=[],G=null,players=[],chess=null,sel=null,leftMsg='',lastSeed=null;
-    let VP=null,busy=false,dieShow=0,rolling=false,timers=[],marks={},qStart=0,tamLast=0,tamPop=false,myAns=null;
+    let VP=null,busy=false,dieShow=0,rolling=false,timers=[],marks={},qStart=0,myAns=null;
     el.classList.add('sq');
     const clearT=()=>{timers.forEach(t=>{clearTimeout(t);clearInterval(t)});timers=[]};
     const at=(ms,f)=>{const t=setTimeout(f,ms);timers.push(t);return t};
     function home(){leaveRoom();
       const grp=g=>Object.keys(GAMES).filter(k=>GAMES[k].grp===g).map(k=>{const x=GAMES[k];return `<button class="gcard ${pick===k?'on':''}" data-g="${k}"><i>${x.icon}</i><span><b>${x.name}</b><small>${x.blurb} · ${x.min===x.max?x.min:x.min+' to '+x.max} players</small></span></button>`}).join('');
-      el.innerHTML=`<p class="hint" style="margin-bottom:12px">Play with friends on your own phones while you wait. One person creates a room and shares the 4-letter code. Friends at other tables can join too.</p><div class="fld"><label for="sqn">Your name</label><input id="sqn" maxlength="14" value="${esc(nick)}" placeholder="Table ${ctx.table}"></div><p class="grp">Board games</p>${grp('b')}<p class="grp">Group games</p>${grp('g')}${leftMsg?`<p class="msg">${esc(leftMsg)}</p>`:''}<button class="btn" id="sqc" style="width:100%;margin-top:10px">Create a room</button><div style="display:flex;gap:8px;margin-top:10px"><input id="sqj" maxlength="4" placeholder="Room code" style="text-transform:uppercase;letter-spacing:.3em;text-align:center"><button class="btn ghost" id="sqg">Join</button></div>`;
+      const inv=ctx.room&&/^[A-Z]{4}$/.test(ctx.room)?ctx.room:'';
+      el.innerHTML=(inv?`<div class="invb"><b>You are invited 🎉</b><span>Join room <em>${inv}</em>. Enter your name and tap Join.</span></div>`:'')+`<div class="fld"><label for="sqn">Your name</label><input id="sqn" maxlength="14" value="${esc(nick)}" placeholder="Table ${ctx.table}"></div><div class="joinr"><input id="sqj" maxlength="4" value="${inv}" placeholder="ROOM CODE" aria-label="Room code" autocapitalize="characters"><button class="btn${inv?'':' ghost'}" id="sqg">Join room</button></div><p class="grp">Or start a new game</p><div class="ggrid">${Object.keys(GAMES).map(k=>{const x=GAMES[k];return `<button class="gcard ${pick===k?'on':''}" data-g="${k}"><i>${x.icon}</i><b>${x.name}</b><small>${x.min===x.max?x.min:x.min+' to '+x.max} players</small></button>`}).join('')}</div><p class="hint gbl">${GAMES[pick].blurb}</p>${leftMsg?`<p class="msg">${esc(leftMsg)}</p>`:''}<button class="btn" id="sqc" style="width:100%;margin-top:6px">Create a ${GAMES[pick].name} room</button><p class="hint" style="margin-top:10px;text-align:center">You get a room code and an invite link to send on WhatsApp. Nothing is saved.</p>`;
       $$('[data-g]',el).forEach(b=>b.onclick=()=>{nick=$('#sqn',el).value;pick=b.dataset.g;home()});
       const nm=()=>{nick=$('#sqn',el).value.trim().slice(0,14);try{localStorage.setItem('dineos-nick',nick)}catch(e){}me.name=nick||'Table '+ctx.table};
       $('#sqc',el).onclick=()=>{nm();code=Math.random().toString(36).replace(/[^a-z]/g,'').slice(0,4).toUpperCase();while(code.length<4)code+='K';isHost=true;enter()};
@@ -89,7 +95,10 @@
       net=connect('dineos-'+ctx.slug+'-'+code,me,{ready:track=>track({id:me.id,name:me.name,host:isHost,game:pick}),presence:l=>{roster=l;if(!G)lobby()},msg:onMsg,error:()=>{leftMsg='Could not connect. Check your internet and try again.';home()}})}
     function lobby(){
       const host=roster.find(p=>p.host),game=isHost?pick:(host&&host.game)||'ludo',g=GAMES[game],n=roster.length,ok=n>=g.min&&n<=g.max;
-      el.innerHTML=`<p class="eyebrow" style="text-align:center">${g.icon} ${g.name}</p><div class="code">${code}</div><p class="hint" style="text-align:center;margin-bottom:12px">Tell your friends this code.</p>${roster.map(p=>`<div class="pl"><span>${esc(p.name)}${p.id===me.id?' (you)':''}</span>${p.host?'<span class="hint">room owner</span>':''}</div>`).join('')}<p class="hint" style="margin:12px 0">${n<g.min?`Waiting for ${g.min-n} more player${g.min-n>1?'s':''}…`:n>g.max?`Too many players for this game (max ${g.max}).`:'Everyone is here. Tap Start game.'}</p><button class="btn" id="sqs" style="width:100%" ${ok?'':'disabled'}>${ok?'Start game':`Start game (needs ${g.min} players)`}</button><button class="btn ghost sm" id="sql" style="margin-top:10px">Leave room</button>`;
+      el.innerHTML=`<p class="eyebrow" style="text-align:center">${g.icon} ${g.name}</p><div class="code">${code}</div><p class="hint" style="text-align:center;margin-bottom:12px">Share the code, or send an invite link.</p><div class="invr"><button class="btn sm" id="sqw">Invite on WhatsApp</button><button class="btn ghost sm" id="sqcp">Copy link</button></div>${roster.map(p=>`<div class="pl"><span>${esc(p.name)}${p.id===me.id?' (you)':''}</span>${p.host?'<span class="hint">room owner</span>':''}</div>`).join('')}<p class="hint" style="margin:12px 0">${n<g.min?`Waiting for ${g.min-n} more player${g.min-n>1?'s':''}…`:n>g.max?`Too many players for this game (max ${g.max}).`:'Everyone is here. Tap Start game.'}</p><button class="btn" id="sqs" style="width:100%" ${ok?'':'disabled'}>${ok?'Start game':`Start game (needs ${g.min} players)`}</button><button class="btn ghost sm" id="sql" style="margin-top:10px">Leave room</button>`;
+      const link=location.origin+location.pathname+'?r='+encodeURIComponent(ctx.slug)+'&room='+code+'&t='+(ctx.table||1);
+      $('#sqw',el).onclick=()=>{window.open('https://wa.me/?text='+encodeURIComponent('Join my '+g.name+' game! Room '+code+'. Tap to play: '+link),'_blank','noopener')};
+      $('#sqcp',el).onclick=()=>{const done=()=>ctx.toast&&ctx.toast('Invite link copied');try{navigator.clipboard.writeText(link).then(done,()=>ctx.toast&&ctx.toast(link))}catch(e){ctx.toast&&ctx.toast(link)}};
       $('#sql',el).onclick=home;
       $('#sqs',el).onclick=()=>{const list=roster.slice().sort((a,b)=>(b.host?1:0)-(a.host?1:0)||(a.id<b.id?-1:1)).slice(0,g.max).map(p=>({id:p.id,name:p.name}));const m={t:'start',game,players:list,seed:Math.floor(Math.random()*2147483000)+1};net.send(m);begin(m)}}
     const over=()=>!G||G.winner!=null||G.over===true||G.phase==='over'||(G.game==='chess'&&!!G.over)||(G.game==='quiz'&&G.phase==='over');
@@ -98,20 +107,20 @@
       if(m.t==='start'){if(G&&!over())return;if(m.seed===lastSeed)return;if(m.players.some(p=>p.id===me.id))begin(m);return}
       if(!G)return;
       if(m.t==='act')act(m,false);else if(m.t==='ev')ev(m,false);
+      else if(m.t==='say'){const t=PH[m.p];t&&float(t,(players.find(p=>p.id===m.from)||{}).name||'',1)}
       else if(m.t==='emo')float(m.e,(players.find(p=>p.id===m.from)||{}).name||'');
       else if(m.t==='bye'){leftMsg=m.name+' left the game.'}}
     function begin(m){
-      clearT();players=m.players;lastSeed=m.seed;const n=players.length,g=m.game;marks={};myAns=null;busy=false;rolling=false;dieShow=0;sel=null;chess=null;tamPop=false;
+      clearT();players=m.players;lastSeed=m.seed;const n=players.length,g=m.game;marks={};myAns=null;busy=false;rolling=false;dieShow=0;sel=null;chess=null;
       if(g==='ludo')G=Eng.ludoNew(n);else if(g==='snl')G=Eng.snlNew(n);else if(g==='ttt')G=Eng.tttNew();else if(g==='c4')G=Eng.c4New();
       else if(g==='quiz'){G=Eng.quizNew(n,m.seed);qStart=Date.now();hostLoop()}
-      else if(g==='tam'){G=Eng.tamNew(n,m.seed);hostLoop()}
       else{G={game:'chess',n:2,turn:0,winner:null,seq:0,over:''};if(window.Chess)chess=new Chess();else{leftMsg='Chess could not load. Check your internet.';home();return}}
       VP=G.pos?JSON.parse(JSON.stringify(G.pos)):null;sfx('on');draw()}
     const myIdx=()=>players.findIndex(p=>p.id===me.id),iHost=()=>players[0]&&players[0].id===me.id;
     /* ---- sending ---- */
     function send(a){const m={t:'act',seq:G.seq+1,from:me.id,a};if(act(m,true))net.send(m)}
     function sendEv(a){const m={t:'ev',from:me.id,a};ev(m,true);net.send(m)}
-    function float(e,who){const d=document.createElement('div');d.className='fl';d.style.marginLeft=(Math.random()*120-60)+'px';d.innerHTML=e+'<small>'+esc(who)+'</small>';el.classList.contains('sq')&&document.body.appendChild(d);setTimeout(()=>d.remove(),2300)}
+    function float(e,who,sp){const d=document.createElement('div');d.className='fl'+(sp?' sp':'');d.style.marginLeft=(Math.random()*120-60)+'px';d.innerHTML=e+'<small>'+esc(who)+'</small>';el.classList.contains('sq')&&document.body.appendChild(d);setTimeout(()=>d.remove(),2300)}
     /* ---- turn based rules ---- */
     function act(m,local){
       if(!G||m.seq!==G.seq+1)return false;const from=players.findIndex(p=>p.id===m.from),a=m.a;if(from<0)return false;
@@ -150,29 +159,26 @@
         if(a.k==='ans'){if(Eng.quizAnswer(G,a.q,from,a.o,a.ms)){if(from===myIdx())myAns=a.o;draw()}}
         else if(a.k==='rev'){if(from===0&&Eng.quizReveal(G,a.q)){G.revAt=Date.now();sfx(G.qs[G.q].a===myAns?'success':'soft');draw()}}
         else if(a.k==='next'){if(from===0&&Eng.quizNext(G,a.q)){myAns=null;qStart=Date.now();if(G.phase==='over'){sfx('success');window.confetti&&window.confetti()}else sfx('on');draw()}}}
-      else if(G.game==='tam'){
-        if(a.k==='call'){if(from===0){const n=Eng.tamCall(G,a.i);if(n){tamLast=n;tamPop=true;sfx('tick');draw()}}}
-        else if(a.k==='claim'){if(iHost()){const cl=JSON.stringify(G.prizes);if(Eng.tamClaim(G,from,a.p,a.m)){sendEv({k:'award',p:a.p,w:from});sfx('success');draw()}}}
-        else if(a.k==='award'){if(from===0&&G.prizes[a.p]===null){G.prizes[a.p]=a.w;if(a.p==='full'){G.over=true;G.winner=a.w;window.confetti&&window.confetti()}sfx('success');draw()}}}}
+    }
     function hostLoop(){
       if(!iHost())return;
       if(G.game==='quiz')timers.push(setInterval(()=>{if(!G||G.game!=='quiz')return;
         if(G.phase==='ask'&&(Eng.quizAllIn(G)||Date.now()-qStart>15600))sendEv({k:'rev',q:G.q});
-        else if(G.phase==='reveal'&&Date.now()-(G.revAt||0)>3800)sendEv({k:'next',q:G.q})},600));
-      if(G.game==='tam')timers.push(setInterval(()=>{if(!G||G.game!=='tam'||G.over||G.called>=90)return;sendEv({k:'call',i:G.called})},4200)),at(1800,()=>{G&&G.game==='tam'&&G.called===0&&sendEv({k:'call',i:0})})}
+        else if(G.phase==='reveal'&&Date.now()-(G.revAt||0)>3800)sendEv({k:'next',q:G.q})},600));}
     /* ---- shared pieces ---- */
     const colOf=i=>G.game==='ludo'?COL[G.seats[i]]:G.game==='chess'?(i?'#222':'#f3dfae'):G.game==='ttt'?(i?'#60a5fa':'#f5b400'):G.game==='c4'?(i?COL[2]:COL[0]):COL[i%4];
     function head(){const cur=G.game==='chess'?(chess.turn()==='w'?0:1):G.turn;
       return '<div class="pbar">'+players.map((p,i)=>`<span class="pchip ${cur===i&&!over()&&G.turn!=null||(G.game==='chess'&&cur===i&&G.winner==null)?'turn':''}"><span class="dot" style="background:${colOf(i)}"></span>${esc(p.name)}${p.id===me.id?' (you)':''}${G.game==='quiz'?` <b style="margin-left:6px;color:var(--gold-hi)">${Eng.quizScore(G,i)}</b>`:''}${G.game==='ludo'?'<span class="yard">'+G.pos[i].map(q=>`<i style="background:${q===-1?COL[G.seats[i]]:q===56?'#fff':'transparent'}"></i>`).join('')+'</span>':''}</span>`).join('')+'</div>'}
-    function foot(){const o=over();return `<div class="emo">${EMO.map(e=>`<button data-e="${e}" aria-label="React ${e}">${e}</button>`).join('')}</div><div class="acts2" style="margin-top:14px;justify-content:center">${o?'<button class="btn sm" id="sqp">Play again</button>':''}${!o&&G.game!=='chess'&&G.game!=='quiz'&&G.game!=='tam'?'<button class="btn ghost sm" id="sqk">Skip turn</button>':''}${!o&&G.game==='chess'?'<button class="btn ghost sm" id="sqr">Resign</button>':''}<button class="btn ghost sm" id="sqx">${o?'Back':'Leave game'}</button></div>`}
+    function foot(){const o=over();return `<div class="emo">${EMO.map(e=>`<button data-e="${e}" aria-label="React ${e}">${e}</button>`).join('')}</div><div class="phr">${PH.map((t,i)=>`<button data-ph="${i}">${t}</button>`).join('')}</div><div class="acts2" style="margin-top:14px;justify-content:center">${o?'<button class="btn sm" id="sqp">Play again</button>':''}${!o&&G.game!=='chess'&&G.game!=='quiz'?'<button class="btn ghost sm" id="sqk">Skip turn</button>':''}${!o&&G.game==='chess'?'<button class="btn ghost sm" id="sqr">Resign</button>':''}<button class="btn ghost sm" id="sqx">${o?'Back':'Leave game'}</button></div>`}
     function wire(){
       $$('[data-e]',el).forEach(b=>b.onclick=()=>{float(b.dataset.e,'You');net.send({t:'emo',e:b.dataset.e,from:me.id})});
+      $$('[data-ph]',el).forEach(b=>b.onclick=()=>{const i=+b.dataset.ph;float(PH[i],'You',1);net.send({t:'say',p:i,from:me.id})});
       const k=$('#sqk',el),r=$('#sqr',el),x=$('#sqx',el),p=$('#sqp',el);
       k&&(k.onclick=()=>send({k:'skip'}));r&&(r.onclick=()=>send({k:'resign'}));x.onclick=()=>{try{net.send({t:'bye',name:me.name})}catch(e){}home()};
       p&&(p.onclick=()=>{const pl=players.slice(1).concat(players[0]),m={t:'start',game:G.game,players:pl,seed:Math.floor(Math.random()*2147483000)+1};net.send(m);begin(m)})}
     function draw(){
       const mine=myIdx();
-      ({ludo:drawLudo,snl:drawSnl,chess:drawChess,ttt:drawTtt,c4:drawC4,quiz:drawQuiz,tam:drawTam})[G.game](mine);wire()}
+      ({ludo:drawLudo,snl:drawSnl,chess:drawChess,ttt:drawTtt,c4:drawC4,quiz:drawQuiz})[G.game](mine);wire()}
     const dieFace=v=>v?'⚀⚁⚂⚃⚄⚅'[v-1]:'🎲';
     const winLine=()=>G.winner!=null&&G.winner>=0?`<p class="msg"><b>${esc(players[G.winner].name)} wins! 🏆</b></p>`:G.winner===-1?'<p class="msg"><b>It is a draw.</b></p>':'';
     function rollBtn(mine){const t=G.turn,can=mine===t&&!busy&&G.winner==null&&(G.game==='snl'||G.phase==='roll');return `<button class="btn" id="sqd" style="width:100%" ${can?'':'disabled'}>${G.winner!=null?'Game over':busy?'Rolling…':mine===t?(G.game==='ludo'&&G.phase==='move'?'Choose a token':'Roll the dice 🎲'):'Waiting for '+esc(players[t].name)}</button>`}
@@ -231,15 +237,6 @@
       const el0=Math.min(15,(Date.now()-qStart)/1000),rev=G.phase==='reveal',mineA=G.ans[G.q][mine];
       el.innerHTML=head()+`<p class="hint" style="text-align:center">Question ${G.q+1} of ${G.qs.length}</p>${rev?'':`<div class="qb"><i style="animation-delay:-${el0}s"></i></div>`}<p class="qq">${esc(Q.q)}</p>`+Q.o.map((o,i)=>`<button class="qo ${rev?(i===Q.a?'ok':mineA&&mineA.o===i?'no':''):mineA&&mineA.o===i?'me':''}" data-o="${i}" ${rev||mineA?'disabled':''}>${esc(o)}</button>`).join('')+`<p class="msg">${rev?(mineA&&mineA.o===Q.a?'Correct! 🎉':mineA?'Not this time.':'Too slow.'):mineA?'Locked in. Waiting for the others… ('+Object.keys(G.ans[G.q]).length+'/'+G.n+')':'Be quick. Faster answers score more.'}</p>`+foot();
       $$('[data-o]',el).forEach(b=>b.onclick=()=>sendEv({k:'ans',q:G.q,o:+b.dataset.o,ms:Date.now()-qStart}))}
-    /* ---- tambola ---- */
-    function drawTam(mine){
-      const T=G.tickets[mine],called=Eng.tamCalled(G),cs={};called.forEach(n=>cs[n]=1);const mk=marks;
-      const PZ=[['early5','Early Five'],['top','Top line'],['mid','Middle line'],['bot','Bottom line'],['full','Full house']];
-      let nums='<div class="nums">';for(let n=1;n<=90;n++)nums+=`<span class="${n===tamLast?'n':cs[n]?'c':''}">${n}</span>`;nums+='</div>';
-      const tk='<div class="tk3">'+T.map(row=>row.map(n=>`<button class="${n?(mk[n]?'m':cs[n]?'d':''):'e'}" ${n?`data-n="${n}"`:''} aria-label="${n||'blank'}">${n||''}</button>`).join('')).join('')+'</div>';
-      el.innerHTML=head()+`<p class="hint" style="text-align:center">Called ${G.called} of 90. Tap numbers on your ticket when they are called.</p><div class="big ${tamPop?'p':''}">${tamLast||'–'}</div>`+tk+`<div class="pz">${PZ.map(p=>`<button class="btn ghost sm ${G.prizes[p[0]]!=null?'got':''}" data-p="${p[0]}">${G.prizes[p[0]]!=null?esc(players[G.prizes[p[0]]].name.slice(0,9))+' ✓':p[1]}</button>`).join('')}</div><p class="msg">${G.over?`<b>Full house! ${esc(players[G.winner].name)} wins 🏆</b>`:''}</p><p class="eyebrow" style="margin-top:10px">All numbers</p>`+nums+foot();tamPop=false;
-      $$('[data-n]',el).forEach(b=>b.onclick=()=>{const n=+b.dataset.n;if(!cs[n]){sfx('soft');return}mk[n]=!mk[n];sfx('tap');drawTam(mine)});
-      $$('[data-p]',el).forEach(b=>b.onclick=()=>{const p=b.dataset.p,list=Object.keys(mk).filter(x=>mk[x]).map(Number),probe=JSON.parse(JSON.stringify(G));if(!Eng.tamClaim(probe,mine,p,list)){ctx.toast&&ctx.toast('Not yet! Mark all the numbers for this prize first.','bad');sfx('error');return}sendEv({k:'claim',p,m:list})})}
     home();
     function leaveRoom(){clearT();if(net){try{net.leave()}catch(e){}net=null}G=null;chess=null;sel=null;VP=null}
     return{destroy:leaveRoom}

@@ -1,0 +1,17 @@
+/* DINEOS v27: landing, admin, privacy and terms share the new look: serif titles, Inter text, sentence-case buttons, calm motion. */
+:root{--fb:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;--fd:'Inter',system-ui,sans-serif;--fs:'Cormorant Garamond',Georgia,serif}
+body{font-family:var(--fb)}
+h1,h2,.sec h2,.cta h2{font-family:var(--fs)!important;font-weight:600!important;text-transform:none!important;letter-spacing:0!important}
+.hero2 h1{font-size:clamp(2.4rem,7.4vw,4.8rem)!important;line-height:1.06!important;max-width:15ch}
+.sec h2,.cta h2{font-size:clamp(1.9rem,4.6vw,3rem)!important;line-height:1.1!important}
+h1{font-size:clamp(2rem,5vw,3rem)}
+.btn{font:600 .88rem/1 var(--fb);letter-spacing:.03em;text-transform:none;border-radius:10px;min-height:44px}
+.btn.sm{min-height:40px}
+input,select,textarea{font-family:var(--fb);min-height:44px}
+.btn,.card,.panel{transition:background .18s,border-color .18s,transform .12s}
+.btn:active{transform:scale(.97)}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+body .btn:not(.ghost){color:#1a1206}
+html[data-theme="light"] body .btn:not(.ghost){color:#fff}
+body .btn.ghost{color:var(--gold-hi)}
+.modal h3{font-family:var(--fs)!important;font-weight:600!important;text-transform:none!important;letter-spacing:0!important;font-size:1.7rem!important}
