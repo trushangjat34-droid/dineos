@@ -10,6 +10,7 @@
     chess:{name:'Chess',min:2,max:2,icon:'♞',blurb:'Two players. Full chess rules.',grp:'b'},
     ttt:{name:'Tic-Tac-Toe',min:2,max:2,icon:'❌',blurb:'Three in a row wins. One minute.',grp:'b'},
     c4:{name:'Connect Four',min:2,max:2,icon:'🔴',blurb:'Drop discs. Connect four to win.',grp:'b'},
+    tyc:{name:'City Tycoon',min:2,max:4,icon:'🏙️',blurb:'Buy Indian cities, collect rent, build up. 14 rounds. Richest player wins.',grp:'b'},
     quiz:{name:'Quiz Race',min:2,max:8,icon:'🧠',blurb:'10 questions. Right and fast scores most.',grp:'g'}};
   const st=document.createElement('style');st.textContent=`
 .sq .gcard{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:12px;border:1px solid var(--line);background:none;color:var(--tx);margin-bottom:8px}.sq .gcard.on{border-color:var(--gold);background:rgba(217,180,106,.1)}.sq .gcard i{font-style:normal;font-size:1.7rem;width:2.2rem;text-align:center}.sq .gcard b{display:block;font-weight:600}.sq .gcard small{color:var(--mut)}
@@ -67,6 +68,22 @@
 .sq .tt button.w{box-shadow:0 0 0 2px var(--gold),0 0 24px rgba(217,180,106,.5);animation:pcb 1.2s infinite}
 .sq .wcard{text-align:center;margin:12px 0;padding:14px;border:1px solid var(--gold);border-radius:16px;background:linear-gradient(160deg,rgba(217,180,106,.18),rgba(217,180,106,.04));animation:wc .35s ease-out}.sq .wcard b{display:block;font:600 1.5rem "Cormorant Garamond",serif;color:var(--gold-hi)}.sq .wcard small{display:block;margin-top:4px;color:var(--mut)}@keyframes wc{from{transform:scale(.9);opacity:0}}
 .sq .ser{text-align:center;font-size:.8rem;color:var(--mut);margin:4px 0}.sq .ser b{color:var(--gold-hi)}
+
+.sq .ty{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);gap:2px;aspect-ratio:1;background:#2b2210;border:3px solid #d9b46a;border-radius:16px;padding:2px;box-shadow:0 8px 24px rgba(0,0,0,.55)}
+.sq .tc{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:0;border:0;border-radius:4px;background:#f6ecd2;color:#3b2a0a;overflow:hidden;min-width:0;min-height:0;line-height:1.1}
+.sq .tc s{position:absolute;left:0;right:0;top:0;height:22%}.sq .tc.s,.sq .tc.t,.sq .tc.j,.sq .tc.g{background:#e9d9ad}.sq .tc.l{background:#f0e0ff}.sq .tc.x{background:#fde2e2}.sq .tc.r{background:#dbe7f5}
+.sq .tc.sel{outline:2px solid var(--gold-hi);z-index:2}
+.sq .tc em{font-style:normal;font-size:.8rem;margin-top:5px}.sq .tc span{font-size:.5rem;font-weight:700;max-width:100%;overflow:hidden;white-space:nowrap}.sq .tc small{font-size:.48rem;opacity:.75}.sq .tc u{text-decoration:none;font-size:.4rem;color:#b45309;position:absolute;right:1px;top:23%}
+.sq .tc .tks{position:absolute;left:0;right:0;bottom:2px;display:flex;justify-content:center;gap:1px;flex-wrap:wrap}.sq .tc .tks i{width:9px;height:9px;border-radius:50%;border:1.5px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.6)}
+.sq .tmid{grid-area:2/2/8/8;background:radial-gradient(circle at 50% 30%,#2a2112,#17120a);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;text-align:center}
+.sq .tmid .dd{display:flex;gap:10px}.sq .tmid .dice{width:52px;height:52px;padding:8px;margin:4px 0;border-radius:13px}.sq .tmid .dice .pp i{width:8px;height:8px}
+.sq .tn{font-size:.82rem;min-height:2.6em;color:var(--tx);margin:6px 0 0}.sq .tn b{color:var(--gold-hi)}
+.sq .tinf{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font-size:.82rem}.sq .tinf b{display:block;margin-bottom:2px}.sq .tinf i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}.sq .tinf span{color:var(--mut)}
+.sq .tbuy{text-align:center;margin-bottom:8px}.sq .tbuy b{display:block;font:600 1.3rem "Cormorant Garamond",serif;color:var(--gold-hi)}.sq .tbuy span{color:var(--mut);font-size:.85rem}
+.sq .ups{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.sq .cb{border-radius:14px;border-width:4px}.sq .cs[data-chk]{background:radial-gradient(circle,#ef4444 0,#ef444488 55%,transparent 75%),var(--b,#b58863)}.sq .cs.l[data-chk]{--b:#f0d9a8}.sq .cs.d[data-chk]{--b:#b58863}
+.sq .capd{min-height:1.5rem;font-size:1.05rem;letter-spacing:-.1em;color:var(--mut);padding:2px 4px}
+.sq .wcard .ser b{display:inline;font:inherit;color:var(--gold-hi)}.sq .wcard .ser{margin-top:6px}
 @media(prefers-reduced-motion:reduce){.sq *{animation:none!important}}
 `;document.head.appendChild(s2)}
   const sfx=(n,k)=>{try{window.SFX&&SFX.play(n,k)}catch(e){}};
@@ -96,7 +113,7 @@
   window.Squad={mount(el,ctx){
     const me={id:rid(),name:''};let nick='';try{nick=localStorage.getItem('dineos-nick')||''}catch(e){}
     let pick='ludo',net=null,isHost=false,code='',roster=[],G=null,players=[],chess=null,sel=null,leftMsg='',lastSeed=null;
-    let VP=null,busy=false,dieShow=0,rolling=false,timers=[],marks={},qStart=0,myAns=null;
+    let tsel=null,VP=null,busy=false,dieShow=0,rolling=false,timers=[],marks={},qStart=0,myAns=null;
     el.classList.add('sq');
     const clearT=()=>{timers.forEach(t=>{clearTimeout(t);clearInterval(t)});timers=[]};
     const at=(ms,f)=>{const t=setTimeout(f,ms);timers.push(t);return t};
@@ -129,7 +146,7 @@
       else if(m.t==='bye'){leftMsg=m.name+' left the game.'}}
     function begin(m){
       clearT();players=m.players;lastSeed=m.seed;const n=players.length,g=m.game;marks={};myAns=null;busy=false;rolling=false;dieShow=0;sel=null;chess=null;
-      if(g==='ludo')G=Eng.ludoNew(n);else if(g==='snl')G=Eng.snlNew(n);else if(g==='ttt')G=Eng.tttNew();else if(g==='c4')G=Eng.c4New();
+      if(g==='ludo')G=Eng.ludoNew(n);else if(g==='snl')G=Eng.snlNew(n);else if(g==='ttt')G=Eng.tttNew();else if(g==='c4')G=Eng.c4New();else if(g==='tyc'){G=Eng.tycNew(n);tsel=null}
       else if(g==='quiz'){G=Eng.quizNew(n,m.seed);qStart=Date.now();hostLoop()}
       else{G={game:'chess',n:2,turn:0,winner:null,seq:0,over:''};if(window.Chess)chess=new Chess();else{leftMsg='Chess could not load. Check your internet.';home();return}}
       VP=G.pos?JSON.parse(JSON.stringify(G.pos)):null;sfx('on');draw()}
@@ -141,7 +158,7 @@
     /* ---- turn based rules ---- */
     function act(m,local){
       if(!G||m.seq!==G.seq+1)return false;const from=players.findIndex(p=>p.id===m.from),a=m.a;if(from<0)return false;
-      if(a.k==='skip'){if(G.game==='chess'||G.winner!=null)return false;G.seq++;if(G.game==='ludo')Eng.nextTurn(G);else G.turn=(G.turn+1)%G.n;finish();return true}
+      if(a.k==='skip'){if(G.game==='chess'||G.winner!=null)return false;if(G.game==='tyc'){if(!Eng.tycEnd(G,true))return false;G.seq++;VP=JSON.parse(JSON.stringify(G.pos));finish();return true}G.seq++;if(G.game==='ludo')Eng.nextTurn(G);else G.turn=(G.turn+1)%G.n;finish();return true}
       if(G.game==='chess'){
         if(a.k==='resign'){G.seq++;G.winner=from===0?1:0;G.over='resigned';finish();return true}
         if(from!==(chess.turn()==='w'?0:1)||G.winner!=null)return false;const r=chess.move({from:a.f,to:a.to,promotion:'q'});if(!r)return false;G.seq++;G.lm=[a.f,a.to];sel=null;
@@ -153,10 +170,21 @@
       if(G.game==='ludo'){
         if(a.k==='roll'){if(G.phase!=='roll'||!(a.v>=1&&a.v<=6))return false;G.seq++;Eng.ludoRoll(G,a.v);finish(before,from,a);return true}
         if(a.k==='mv'){if(G.phase!=='move'||G.opts.indexOf(a.tok)<0)return false;G.seq++;Eng.ludoMove(G,a.tok);finish(before,from,a);return true}}
+      if(G.game==='tyc'){let ok=false;
+        if(a.k==='roll')ok=Eng.tycRoll(G,a.a,a.b,a.c);else if(a.k==='buy')ok=Eng.tycBuy(G);else if(a.k==='pass')ok=Eng.tycPass(G);else if(a.k==='up')ok=Eng.tycUp(G,a.sq);else if(a.k==='end')ok=Eng.tycEnd(G);
+        if(!ok)return false;G.seq++;finish(before,from,a);return true}
       if(G.game==='ttt'){if(a.k!=='mv'||!Eng.tttMove(G,a.i))return false;G.seq++;sfx('tap');finish();return true}
       if(G.game==='c4'){if(a.k!=='mv'||!Eng.c4Drop(G,a.c))return false;G.seq++;sfx('tap');finish();return true}
       return false}
     function finish(before,who,a){
+      if(G.game==='tyc'){
+        if(!before||a.k!=='roll'){VP=JSON.parse(JSON.stringify(G.pos));draw();endFx();return}
+        const L=G.last,fr=[];busy=true;VP=JSON.parse(JSON.stringify(before));rolling=true;
+        for(let i=0;i<5;i++)fr.push([90,()=>{dieShow=1+Math.floor(Math.random()*6);draw()}]);
+        fr.push([160,()=>{rolling=false;dieShow=0;sfx('tap');draw()}]);
+        for(let q=1;q<=L.steps;q++)fr.push([120,()=>{VP[who]=(L.from+q)%28;sfx('tap',q%6);draw()}]);
+        fr.push([200,()=>{VP=JSON.parse(JSON.stringify(G.pos));busy=false;draw();endFx()}]);
+        let d=0;fr.forEach(f=>{d+=f[0];at(d,f[1])});return}
       if(!before||(G.game!=='ludo'&&G.game!=='snl')){draw();endFx();return}
       /* dice tumble, then the token hops square by square */
       const L=G.last,fr=[],isRoll=a.k==='roll';busy=true;VP=JSON.parse(JSON.stringify(before));
@@ -185,7 +213,7 @@
     /* ---- shared pieces ---- */
     const colOf=i=>G.game==='ludo'?COL[G.seats[i]]:G.game==='chess'?(i?'#222':'#f3dfae'):G.game==='ttt'?(i?'#60a5fa':'#f5b400'):G.game==='c4'?(i?COL[2]:COL[0]):COL[i%4];
     function head(){const cur=G.game==='chess'?(chess.turn()==='w'?0:1):G.turn;
-      return '<div class="pbar">'+players.map((p,i)=>`<span class="pchip ${cur===i&&!over()&&G.turn!=null||(G.game==='chess'&&cur===i&&G.winner==null)?'turn':''}"><span class="dot" style="background:${colOf(i)}"></span>${esc(p.name)}${p.id===me.id?' (you)':''}${G.game==='quiz'?` <b style="margin-left:6px;color:var(--gold-hi)">${Eng.quizScore(G,i)}</b>`:''}${G.game==='ludo'?'<span class="yard">'+G.pos[i].map(q=>`<i style="background:${q===-1?COL[G.seats[i]]:q===56?'#fff':'transparent'}"></i>`).join('')+'</span>':''}</span>`).join('')+'</div>'}
+      return '<div class="pbar">'+players.map((p,i)=>`<span class="pchip ${cur===i&&!over()&&G.turn!=null||(G.game==='chess'&&cur===i&&G.winner==null)?'turn':''}"><span class="dot" style="background:${colOf(i)}"></span>${esc(p.name)}${p.id===me.id?' (you)':''}${G.game==='quiz'?` <b style="margin-left:6px;color:var(--gold-hi)">${Eng.quizScore(G,i)}</b>`:''}${G.game==='tyc'?` <b style="margin-left:6px;color:var(--gold-hi)">₹${G.cash[i]}</b>`:''}${G.game==='ludo'?'<span class="yard">'+G.pos[i].map(q=>`<i style="background:${q===-1?COL[G.seats[i]]:q===56?'#fff':'transparent'}"></i>`).join('')+'</span>':''}</span>`).join('')+'</div>'}
     function foot(){const o=over();return `<div class="emo">${EMO.map(e=>`<button data-e="${e}" aria-label="React ${e}">${e}</button>`).join('')}</div><div class="phr">${PH.map((t,i)=>`<button data-ph="${i}">${t}</button>`).join('')}</div><div class="acts2" style="margin-top:14px;justify-content:center">${o?'<button class="btn sm" id="sqp">Play again</button>':''}${!o&&G.game!=='chess'&&G.game!=='quiz'?'<button class="btn ghost sm" id="sqk">Skip turn</button>':''}${!o&&G.game==='chess'?'<button class="btn ghost sm" id="sqr">Resign</button>':''}<button class="btn ghost sm" id="sqx">${o?'Back':'Leave game'}</button></div>`}
     function wire(){
       $$('[data-e]',el).forEach(b=>b.onclick=()=>{float(b.dataset.e,'You');net.send({t:'emo',e:b.dataset.e,from:me.id})});
@@ -196,7 +224,7 @@
     function draw(){
       const mine=myIdx();
       if(over()&&G.winner!=null&&tallyKey!==lastSeed){tallyKey=lastSeed;if(G.winner>=0){const w=players[G.winner];tally[w.id]=(tally[w.id]||0)+1;sfx('success');window.confetti&&window.confetti()}}
-      ({ludo:drawLudo,snl:drawSnl,chess:drawChess,ttt:drawTtt,c4:drawC4,quiz:drawQuiz})[G.game](mine);wire()}
+      ({ludo:drawLudo,snl:drawSnl,chess:drawChess,ttt:drawTtt,c4:drawC4,quiz:drawQuiz,tyc:drawTyc})[G.game](mine);wire()}
     const dieFace=v=>v?'⚀⚁⚂⚃⚄⚅'[v-1]:'🎲';
     let tally={},tallyKey=null;
     const serLine=()=>{const t=players.reduce((n,p)=>n+(tally[p.id]||0),0);return t?`<p class="ser">Series: ${players.map(p=>esc(p.name)+' <b>'+(tally[p.id]||0)+'</b>').join(' · ')}</p>`:''};
@@ -235,10 +263,46 @@
       const flip=mine===1,files='abcdefgh',moves=sel?chess.moves({square:sel,verbose:true}).map(m=>m.to):[];let h='<div class="cb">';
       for(let ri=0;ri<8;ri++)for(let ci=0;ci<8;ci++){const r=flip?7-ri:ri,c=flip?7-ci:ci,sq=files[c]+(8-r),p=chess.get(sq),light=(r+c)%2===0;
         h+=`<button class="cs ${light?'l':'d'}${sel===sq?' sel':''}${moves.indexOf(sq)>=0?' mv':''}${G.lm&&(G.lm[0]===sq||G.lm[1]===sq)?' lm':''}" data-sq="${sq}" aria-label="${sq}">${p?`<span class="${p.color}">${PIECE[p.type]}</span>`:''}</button>`}
-      h+='</div>';const turn=chess.turn()==='w'?0:1,msg=G.over==='checkmate'?`Checkmate! ${esc(players[G.winner].name)} wins. 🏆`:G.over==='resigned'?`${esc(players[G.winner].name)} wins, opponent resigned.`:G.over==='draw'?'Draw.':(mine===turn?'Your move.':'Waiting for '+esc(players[turn].name)+'.')+(chess.in_check()?' Check!':'');
-      el.innerHTML=head()+h+`<p class="msg">${msg}</p><p class="hint" style="text-align:center">${mine===0?'You are White':mine===1?'You are Black':'Watching'}</p>`+foot();
+      h+='</div>';const cnt={w:{p:8,n:2,b:2,r:2,q:1},b:{p:8,n:2,b:2,r:2,q:1}};let kc=null;files.split('').forEach((f,ci)=>{for(let r=1;r<=8;r++){const p=chess.get(f+r);if(p&&p.type!=='k')cnt[p.color][p.type]--;if(p&&p.type==='k'&&p.color===chess.turn()&&chess.in_check())kc=f+r}});
+      const capd=col=>['q','r','b','n','p'].map(t=>PIECE[t].repeat(Math.max(0,cnt[col][t]))).join('');
+      if(kc)h=h.replace('data-sq="'+kc+'"','data-sq="'+kc+'" data-chk="1"');
+      h=`<div class="capd">${capd(flip?'b':'w')||'&nbsp;'}</div>`+h+`<div class="capd">${capd(flip?'w':'b')||'&nbsp;'}</div>`;
+      const turn=chess.turn()==='w'?0:1,msg=G.over==='checkmate'?`Checkmate! ${esc(players[G.winner].name)} wins. 🏆`:G.over==='resigned'?`${esc(players[G.winner].name)} wins, opponent resigned.`:G.over==='draw'?'Draw.':(mine===turn?'Your move.':'Waiting for '+esc(players[turn].name)+'.')+(chess.in_check()?' Check!':'');
+      el.innerHTML=head()+h+(G.winner!=null?winLine():'')+`<p class="msg">${msg}</p><p class="hint" style="text-align:center">${mine===0?'You are White':mine===1?'You are Black':'Watching'}</p>`+foot();
       $$('[data-sq]',el).forEach(b=>b.onclick=()=>{if(G.winner!=null||mine!==turn)return;const s=b.dataset.sq,p=chess.get(s);if(sel&&moves.indexOf(s)>=0){send({k:'mv',f:sel,to:s});return}sel=p&&p.color===chess.turn()?s:null;draw()})}
     /* ---- tic-tac-toe ---- */
+    /* ---- city tycoon ---- */
+    const tycXY=i=>i<=7?[7,7-i]:i<=14?[7-(i-7),0]:i<=21?[0,i-14]:[i-21,7];
+    const GC={A:'#92400e',B:'#38bdf8',C:'#ec4899',D:'#f97316',E:'#ef4444',F:'#eab308',G:'#2563eb'};
+    const TI={s:'🏁',t:'☕',j:'🚦',g:'🚓',l:'🎴',x:'🧾',r:'🚆'};
+    const inr=n=>'₹'+Number(n).toLocaleString('en-IN');
+    function tycText(n){if(!n)return 'Roll the dice to start.';const T=Eng.TYC,w=n.who!=null?'<b>'+esc(players[n.who].name)+'</b>':'',sq=n.sq!=null?T[n.sq][1]:'',lap=n.lap?' Passed START, +₹2,000.':'';
+      const m={offer:`${w} landed on ${sq}.`,poor:`${w} landed on ${sq} but cannot afford it.`,own:`${w} landed on their own ${sq}.`,rent:`${w} paid ${inr(n.amt)} rent to <b>${n.to!=null?esc(players[n.to].name):''}</b>.`,tax:`${w} paid ${inr(n.amt)} tax.`,
+        bk:`${w} cannot pay and is out of cash. Game over.`,jam:`${w} is stuck in a traffic jam and misses the next turn.`,jam3:`${w} rolled three doubles and is stuck in traffic.`,luck:`${w} drew Luck: ${n.txt||''}${n.sub&&n.sub.ev==='rent'?' Paid rent.':''}`,tea:`${w} stops for tea.`,visit:`${w} is just visiting the traffic jam.`,start:`${w} is on START.`,
+        bought:`${w} bought ${sq} for ${n.sq!=null?inr(T[n.sq].price):''}.`,pass:`${w} skipped buying ${sq}.`,up:`${w} upgraded ${sq} to level ${n.amt}.`,again:`${w} rolled doubles and plays again.`,skip:`${w} missed a turn in the traffic jam.`,turn:`${w} to play.`,time:'Time is up.'}[n.ev]||'';
+      return m+(n.ev==='offer'||n.ev==='again'||n.ev==='turn'||n.ev==='skip'||!n.lap?'':lap)+(n.lap&&(n.ev==='offer'||n.ev==='turn')?lap:'')}
+    function drawTyc(mine){
+      const T=Eng.TYC,my=G.turn===mine&&!busy&&G.winner==null,pt={};
+      VP.forEach((q,i)=>{if(!G.out[i]||true)(pt[q]=pt[q]||[]).push(i)});
+      let h='<div class="ty">';
+      T.forEach((t,i)=>{const[r,c]=tycXY(i),ow=G.own[i],lv=G.lvl[i]||0,corner=i%7===0;
+        h+=`<button class="tc ${t[0]} ${tsel===i?'sel':''}" data-ts="${i}" style="grid-row:${r+1};grid-column:${c+1};${ow!=null?`border-bottom:4px solid ${COL[ow%4]}`:''}" aria-label="${esc(t[1])}">${t.grp?`<s style="background:${GC[t.grp]}"></s>`:''}<em>${TI[t[0]]&&t[0]!=='r'?TI[t[0]]:t[0]==='r'?'🚆':''}</em><span>${esc(t[2])}</span>${t.price&&t[0]!=='x'?`<small>${t.price>=1000?(t.price/1000)+'k':t.price}</small>`:''}${lv?`<u>${'★'.repeat(lv)}</u>`:''}<span class="tks">${(pt[i]||[]).map(p=>`<i style="background:${COL[p%4]}"></i>`).join('')}</span></button>`});
+      const dc=G.d[0]?G.d:[0,0];
+      h+=`<div class="tmid"><div class="dd">${diceHtml(dieShow||dc[0])}${diceHtml(dieShow||dc[1])}</div><p class="tn">${busy?'':tycText(G.note)}</p><p class="hint" style="margin:4px 0 0">Round ${Math.min(G.max,Math.floor(G.t/G.n)+1)} of ${G.max}</p></div></div>`;
+      let act='';const cur=players[G.turn];
+      if(G.phase==='over'){act=`<div class="wcard"><b>👑 ${G.winner!=null&&G.winner>=0?esc(players[G.winner].name)+' wins!':'Game over'}</b><small>${players.map((p,i)=>esc(p.name)+' '+inr(Eng.tycWorth(G,i))+(G.out[i]?' (out of cash)':'')).join(' · ')}</small><small>Net worth = cash + cities + upgrades.</small>${serLine()}</div>`}
+      else if(!my)act=`<button class="btn" disabled style="width:100%">${busy?'Moving…':'Waiting for '+esc(cur.name)}</button>`;
+      else if(G.phase==='roll')act='<button class="btn" id="sqd" style="width:100%">Roll the dice 🎲</button>';
+      else if(G.phase==='buy'){const q=G.pend;act=`<div class="tbuy"><b>${esc(T[q][1])}</b><span>${inr(T[q].price)} · rent ${inr(Eng.tycRent({own:{[q]:mine},lvl:{},cash:[],TYC:T},q)||0)}</span></div><div class="acts2" style="justify-content:center"><button class="btn" data-buy>Buy for ${inr(T[q].price)}</button><button class="btn ghost" data-pass>Not now</button></div>`}
+      else{const ups=Object.keys(G.own).filter(k=>G.own[k]===mine&&T[k][0]==='p'&&Eng.tycGroup(G,+k,mine)&&(G.lvl[k]||0)<3&&G.cash[mine]>=T[k].price/2);
+        act=(ups.length?`<p class="hint" style="text-align:center;margin-bottom:6px">You own a full colour set. Upgrade to raise the rent.</p><div class="ups">${ups.map(k=>`<button class="btn ghost sm" data-up="${k}">${esc(T[k][1])} · ${inr(T[k].price/2)}</button>`).join('')}</div>`:'')+'<button class="btn" data-end style="width:100%;margin-top:8px">End turn</button>'}
+      let info='';if(tsel!=null){const t=T[tsel],ow=G.own[tsel];info=`<div class="tinf"><b>${t.grp?`<i style="background:${GC[t.grp]}"></i>`:''}${esc(t[1])}</b><span>${t.price&&t[0]!=='x'?'Price '+inr(t.price):t[0]==='x'?'Pay '+inr(t.price):t[0]==='l'?'Draw a Luck card':t[0]==='g'?'Go to the traffic jam and miss a turn':t[0]==='s'?'Collect ₹2,000 each time you pass':t[0]==='t'?'Free stop':'Just visiting'}${t[0]==='p'?` · Rent ${inr(Math.round(t.price*.12/10)*10)}, double with the full set, up to ${inr(Math.round(t.price*.12/10)*10*8)} upgraded`:t[0]==='r'?' · Rent ₹250, ₹600 with both stations':''}${ow!=null?` · Owner: ${esc(players[ow].name)}${G.lvl[tsel]?' (level '+G.lvl[tsel]+')':''}`:t.price&&t[0]!=='x'?' · For sale':''}</span></div>`}
+      el.innerHTML=head()+h+info+`<div style="margin-top:12px">${act}</div>`+foot();
+      $$('[data-ts]',el).forEach(b=>b.onclick=()=>{tsel=tsel===+b.dataset.ts?null:+b.dataset.ts;draw()});
+      const rd=$('#sqd',el);rd&&(rd.onclick=()=>send({k:'roll',a:1+Math.floor(Math.random()*6),b:1+Math.floor(Math.random()*6),c:Math.floor(Math.random()*8)}));
+      const by=$('[data-buy]',el),ps=$('[data-pass]',el),en=$('[data-end]',el);
+      by&&(by.onclick=()=>{send({k:'buy'});sfx('success')});ps&&(ps.onclick=()=>send({k:'pass'}));en&&(en.onclick=()=>send({k:'end'}));
+      $$('[data-up]',el).forEach(b=>b.onclick=()=>{send({k:'up',sq:+b.dataset.up});sfx('success')})}
     function drawTtt(mine){
       const h='<div class="tt">'+G.board.map((v,i)=>`<button data-i="${i}" class="${v===0?'X':v===1?'O':''} ${G.line&&G.line.indexOf(i)>=0?'w':''} ${G.last===i&&G.winner==null?'nw':''}" aria-label="Square ${i+1}">${v===0?'✕':v===1?'◯':''}</button>`).join('')+'</div>';
       el.innerHTML=head()+h+winLine()+`<p class="msg">${G.winner==null?(mine===G.turn?'Your turn. You are '+(mine?'◯':'✕')+'.':'Waiting for '+esc(players[G.turn].name)+'.'):''}</p>`+foot();
