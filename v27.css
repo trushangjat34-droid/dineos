@@ -15,3 +15,12 @@ body .btn:not(.ghost){color:#1a1206}
 html[data-theme="light"] body .btn:not(.ghost){color:#fff}
 body .btn.ghost{color:var(--gold-hi)}
 .modal h3{font-family:var(--fs)!important;font-weight:600!important;text-transform:none!important;letter-spacing:0!important;font-size:1.7rem!important}
+
+/* v32 polish: clear button text, one shape system */
+body .btn{font-family:Inter,"Noto Sans Devanagari","Noto Sans Gujarati",system-ui,sans-serif!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;line-height:1.2;border-radius:12px!important}
+body .btn:not(.ghost){color:#1a1206!important;text-shadow:none}
+body .btn.ghost{color:var(--tx)!important}
+body .btn:not(.sm){font-size:.95rem!important;min-height:44px}
+body .btn.sm{font-size:.86rem!important;min-height:38px;padding:0 1em}
+body input:not([type=checkbox]):not([type=radio]),body select,body textarea{border-radius:10px!important}
+body .skip{font:600 .82rem/1 Inter,system-ui,sans-serif!important;letter-spacing:.04em!important;text-transform:none!important;min-height:40px;padding:0 1.2em!important;border-radius:10px;color:var(--tx)}

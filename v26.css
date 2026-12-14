@@ -49,3 +49,34 @@ body #lgsel{right:max(10px,env(safe-area-inset-right,0px))!important}
 body .btn:not(.ghost){color:#1a1206}
 html[data-theme="light"] body .btn:not(.ghost){color:#fff}
 body .btn.ghost{color:var(--gold-hi)}
+
+/* v32 polish: one clear type and shape system */
+body .top .chips button,body .chips2 button,body .tgf button{font:500 .86rem/1 var(--fb)!important;letter-spacing:0!important;text-transform:none!important;border-radius:999px!important;min-height:40px}
+body .top .chips button.on,body .chips2 button.on,body .tgf button.on{background:var(--gold)!important;color:var(--chipfg,#1a1206)!important;border-color:var(--gold)!important;font-weight:600!important}
+body .btn{display:inline-flex;align-items:center;justify-content:center;gap:.4em;font-family:var(--fb)!important;font-weight:600!important;font-size:.95rem!important;line-height:1.2;letter-spacing:0!important;text-transform:none!important;min-height:46px;padding:0 1.2em;border-radius:12px!important}
+body .btn.sm{font-size:.9rem!important;min-height:40px;padding:0 1em}
+body .btn:not(.ghost){color:#1a1206!important;text-shadow:none}
+body .btn.ghost{color:var(--tx)!important;border-color:var(--line2)}
+body .btn:disabled{opacity:.5}
+body input:not([type=checkbox]):not([type=radio]),body select,body textarea{border-radius:12px!important;font-size:16px}
+body #sq,body .vfb{border-radius:12px!important;min-height:44px}
+body .vfb{font:500 .86rem var(--fb)!important;letter-spacing:0!important;text-transform:none!important}
+body .tgb{font:600 .72rem/1 var(--fb)!important;letter-spacing:.02em!important;text-transform:none!important;padding:.35em .7em;border-radius:999px}
+body .nav button{font:500 .78rem var(--fb)!important;letter-spacing:0!important;text-transform:none!important}
+body .eyebrow{font:600 .7rem/1.4 var(--fb)!important;letter-spacing:.16em!important}
+body #list .dish{border-radius:16px}
+body #list .dish .btn.sm{min-width:76px;border-radius:12px!important}
+body .pchip,body .qopt button,body .phr button{font-family:var(--fb)!important;letter-spacing:0!important;text-transform:none!important}
+body .sheet,body .modal,body .v26sh{border-radius:20px 20px 0 0}
+body #snd.ib,body #bgm{border-radius:50%!important}
+
+html[data-theme="light"]{--chipfg:#fff}
+body .bwrap{display:flex;gap:12px;align-items:center;min-width:0}body .bt{min-width:0;flex:1}
+body .blogo{width:54px;height:54px;object-fit:contain;border-radius:14px;flex:none}body .blogo.badge{background:#fff;padding:5px;box-sizing:border-box;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+body .top.hascover{border-radius:0 0 18px 18px;padding-top:18px;margin-bottom:4px}body .top.hascover h1,body .top.hascover .qt,body .top.hascover .eyebrow{color:#fff!important;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+body .top.hascover .chips button:not(.on){background:rgba(0,0,0,.35);color:#fff;border-color:rgba(255,255,255,.35)}
+body .pwr{text-align:center;color:var(--mut);font-size:.75rem;margin:22px 0 90px}body .pwr a{color:var(--gold);text-decoration:none;font-weight:600}
+.bsplash{position:fixed;inset:0;z-index:200;background:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;animation:bsp 1.7s ease forwards;pointer-events:none}
+.bsplash img{width:110px;height:110px;object-fit:contain;border-radius:24px}.bsplash img.badge{background:#fff;padding:10px;box-sizing:border-box}.bsplash b{font:600 1.6rem 'Cormorant Garamond',serif;color:var(--tx)}
+@keyframes bsp{0%{opacity:0}18%{opacity:1}72%{opacity:1}100%{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.bsplash{animation-duration:.01s;animation-delay:1.2s}}
