@@ -113,21 +113,25 @@ function itemForm(i){modal(`<h3>${i?'Edit':'Add'} dish</h3><form id="if"><div cl
 const QUOTES=['Good food, good mood.','Made fresh. Served with love.','Great meals begin with great company.','Slow down, sit back, enjoy every bite.','Where every table has a story.','Taste the difference.','Come hungry. Leave happy.'];
 const guestUrl=n=>location.origin+location.pathname.replace(/[^/]*$/,'')+'order.html?r='+encodeURIComponent(R.slug)+'&t='+n;
 function wrapText(x,txt,maxW,font,lh,y,cx){x.font=font;const w=txt.split(' ');let l='',lines=[];w.forEach(t=>{const tt=l?l+' '+t:t;if(x.measureText(tt).width>maxW&&l){lines.push(l);l=t}else l=tt});if(l)lines.push(l);lines.forEach((s,i)=>x.fillText(s,cx,y+i*lh));return y+lines.length*lh}
+let LOGOIMG=null,LOGOKEY;function loadLogo(){return new Promise(function(ok){if(!R.logo_url){LOGOIMG=null;return ok()}const i=new Image();i.crossOrigin='anonymous';i.onload=()=>{LOGOIMG=i;ok()};i.onerror=()=>{LOGOIMG=null;ok()};i.src=R.logo_url})}
 function drawCard(t,scale){const W=1200,H=1700,c=document.createElement('canvas');c.width=W*scale;c.height=H*scale;const x=c.getContext('2d');x.scale(scale,scale);
-  x.fillStyle='#fffdf8';x.fillRect(0,0,W,H);x.strokeStyle='#b8893a';x.lineWidth=10;x.strokeRect(40,40,W-80,H-80);x.lineWidth=2;x.strokeRect(72,72,W-144,H-144);
+  x.fillStyle='#fffdf8';x.fillRect(0,0,W,H);x.strokeStyle=(/^#[0-9a-fA-F]{6}$/.test(R.brand_color||'')?R.brand_color:'#b8893a');x.lineWidth=10;x.strokeRect(40,40,W-80,H-80);x.lineWidth=2;x.strokeRect(72,72,W-144,H-144);
   x.textAlign='center';x.textBaseline='alphabetic';x.fillStyle='#14110c';
-  let y=wrapText(x,R.name.toUpperCase(),W-260,'700 78px Georgia,serif',92,230,W/2);
+  const AC=/^#[0-9a-fA-F]{6}$/.test(R.brand_color||'')?R.brand_color:'#b8893a';let top=230;
+  if(LOGOIMG){const k=Math.min(360/LOGOIMG.width,150/LOGOIMG.height),lw=LOGOIMG.width*k,lh=LOGOIMG.height*k;if(R.logo_badge){x.fillStyle='#fff';x.fillRect(W/2-lw/2-22,130-12,lw+44,lh+24);x.strokeStyle='#ddd';x.lineWidth=2;x.strokeRect(W/2-lw/2-22,130-12,lw+44,lh+24);x.fillStyle='#14110c'}x.drawImage(LOGOIMG,W/2-lw/2,130,lw,lh);top=130+lh+120}
+  let y=wrapText(x,R.name.toUpperCase(),W-260,'700 78px Georgia,serif',92,top,W/2);
   x.fillStyle='#7a5a20';y=wrapText(x,[R.address,R.city].filter(Boolean).join(', '),W-300,'400 36px Arial,sans-serif',46,y+10,W/2);
-  x.fillStyle='#b8893a';x.fillRect(W/2-90,y+30,180,4);
+  x.fillStyle=AC;x.fillRect(W/2-90,y+30,180,4);
   x.fillStyle='#14110c';x.font='700 120px Georgia,serif';x.fillText(t.number==='pickup'?'PICKUP':'TABLE '+t.number,W/2,y+190);
-  const q=qrcode(0,'M');q.addData(guestUrl(t.number));q.make();const n=q.getModuleCount(),S=620,m=Math.floor(S/n),sz=m*n,ox=(W-sz)/2,oy=y+250;
+  const q=qrcode(0,'M');q.addData(guestUrl(t.number));q.make();const n=q.getModuleCount(),S=LOGOIMG?470:620,m=Math.floor(S/n),sz=m*n,ox=(W-sz)/2,oy=y+250;
   x.fillStyle='#fff';x.fillRect(ox-30,oy-30,sz+60,sz+60);x.strokeStyle='#b8893a';x.lineWidth=4;x.strokeRect(ox-30,oy-30,sz+60,sz+60);x.fillStyle='#000';
   for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(ox+k*m,oy+r*m,m,m);
   x.fillStyle='#14110c';x.font='700 44px Arial,sans-serif';x.fillText((t.number==='pickup'?'SCAN TO ORDER FOR PICKUP':'SCAN TO VIEW MENU & ORDER'),W/2,oy+sz+110);
   x.fillStyle='#7a5a20';const qt=R.quote||QUOTES[0];wrapText(x,'\u201C'+qt+'\u201D',W-300,'italic 44px Georgia,serif',58,oy+sz+190,W/2);
-  x.fillStyle='#b8893a';x.font='400 30px Arial,sans-serif';x.fillText('P O W E R E D   B Y   D I N E O S',W/2,H-110);
+  if(R.follow_url){x.fillStyle='#14110c';x.font='600 36px Arial,sans-serif';x.fillText(R.follow_url.replace(/^https:\/\/(www\.)?/,'').replace(/\/$/,''),W/2,H-150)}
+  x.fillStyle='#b8893a';x.font='400 30px Arial,sans-serif';x.fillText('P O W E R E D   B Y   D I N E O S',W/2,H-100);
   return c}
-function vTables(){
+function vTables(){if(LOGOKEY!==R.logo_url){LOGOKEY=R.logo_url;loadLogo().then(()=>{if(LOGOIMG&&tab==='tables')draw()})}
   const has=QUOTES.includes(R.quote);
   $('#view').innerHTML=`<div class="panel formw" style="max-width:none;margin:24px 0;padding:20px"><p class="eyebrow" style="margin-bottom:10px">Quote printed on every QR card</p><div class="row2"><div class="fld" style="margin:0"><label for="qs">Choose a quote</label><select id="qs">${QUOTES.map(q=>`<option ${R.quote===q?'selected':''}>${esc(q)}</option>`).join('')}<option value="__c" ${R.quote&&!has?'selected':''}>Write my own…</option></select></div><div class="fld" style="margin:0"><label for="qc">Your own quote (max 140 characters)</label><input id="qc" maxlength="140" value="${esc(R.quote&&!has?R.quote:'')}" placeholder="Type here"></div></div><button class="btn sm" id="qsave" style="margin-top:14px">Save quote</button></div>
   <div class="bar"><p class="hint">Each card shows your restaurant name, table number, QR code and quote.</p><div class="acts2"><button class="btn ghost sm" id="tadd">Add table</button><button class="btn sm" id="tprint">Print all cards</button></div></div><div class="qgrid" id="qg"></div>`;

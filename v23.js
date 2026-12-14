@@ -71,6 +71,7 @@
     var plans=typeof FEE!=='undefined'&&FEE&&FEE.plans_enabled,pl=window.__plan&&window.__plan();
     var S=[['Add your dishes',items.length>0,'menu','Open Menu'],
       ['Add legal and business details',!!(typeof LEGAL!=='undefined'&&LEGAL),'__legal','Add details'],
+      ['Add your logo (guests see it on your menu and bills)',!!R.logo_url,'rest','Add logo'],
       ['Print or download your table QR cards',getf('qr'),'tables','Open QR cards'],
       ['Place a test order from a QR (it shows on Kitchen)',orders.length>0,'__test','Open guest page']];
     if(plans)S.push(['Choose a plan',!!(pl&&pl.plan),'__plan','Choose']);
