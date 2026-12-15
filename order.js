@@ -50,7 +50,7 @@ async function loadActive(){
 const disc=()=>{const R=M.restaurant;if(!R.rewards||!rw.use||rw.pts==null)return 0;return Math.min(rw.use*R.point_value,Math.floor((sub()-cpd())*R.max_pct/100))};
 const maxUse=()=>{const R=M.restaurant;return Math.min(rw.pts||0,Math.ceil(Math.floor((sub()-cpd())*R.max_pct/100)/R.point_value))};
 function rewardsBox(){const R=M.restaurant;if(!R.rewards)return '';
-  return `<div style="border:1px solid var(--line2);padding:12px;margin:14px 0"><p class="eyebrow" style="margin-bottom:8px">Rewards · earn 1 point per ₹${R.spend_per_point}</p>
+  return `<div style="border:1px solid var(--line2);padding:12px;margin:14px 0"><p class="eyebrow" style="margin-bottom:8px">${esc(R.name)} Rewards · earn 1 point per ₹${R.spend_per_point}</p>
   <div style="display:grid;grid-template-columns:1fr 90px;gap:8px"><input id="rwp" inputmode="numeric" maxlength="10" placeholder="Mobile number" value="${esc(rw.phone)}" autocomplete="tel"><input id="rwn" inputmode="numeric" maxlength="4" type="password" placeholder="4-digit PIN" value="${esc(rw.pin)}" autocomplete="off"></div>
   <p class="hint" style="margin:8px 0">${rw.pts==null?'Optional. New here? Choose any 4-digit PIN and your account is created with your first order. Remember it to use your points later. By ordering with your number you agree that this restaurant keeps your number and PIN to run rewards (<a href="privacy.html" target="_blank" rel="noopener" style="color:var(--gold-hi)">Privacy Policy</a>).':'You have <b style="color:var(--gold-hi)">'+rw.pts+' points</b> (1 point = ₹'+R.point_value+').'}</p>
   ${rw.pts==null?'<p class="hint" style="margin:0 0 8px">Forgot your PIN? Ask the staff to reset it for you.</p>':''}
@@ -116,7 +116,7 @@ function mePane(){
     $('[data-back]').onclick=()=>{a.bill=null;render()};$('#mpb').onclick=()=>printBill(billHtml(o));return}
   if(!R.rewards){h+=`<div class="panel card"><h4>My account</h4><p>This restaurant does not run a rewards programme, so there is no account to sign in to. Your bill is always shown in the order tracker after you order.</p></div></div>`;pane.innerHTML=h;return}
   if(!a.data){
-    h+=`<p class="eyebrow">Rewards and past bills</p><h4 style="font:400 1.1rem var(--fd);margin:8px 0 12px">Sign in with your mobile number and PIN</h4>
+    h+=`<p class="eyebrow">${esc(M.restaurant.name)} rewards and past bills</p><h4 style="font:400 1.1rem var(--fd);margin:8px 0 12px">Sign in with your mobile number and PIN</h4>
     <div style="display:grid;grid-template-columns:1fr 100px;gap:8px"><input id="mp" inputmode="numeric" maxlength="10" placeholder="Mobile number" value="${esc(a.phone)}" autocomplete="tel"><input id="mn" inputmode="numeric" maxlength="4" type="password" placeholder="PIN" value="${esc(a.pin)}" autocomplete="off"></div>
     ${a.msg?`<p style="color:var(--bad);font-size:.86rem;margin-top:8px">${esc(a.msg)}</p>`:''}
     <button class="btn" id="mg" style="width:100%;margin-top:12px" ${a.busy?'disabled':''}>${a.busy?'<span class="spin"></span> Checking':'Show my points and bills'}</button>

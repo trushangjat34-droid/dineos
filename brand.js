@@ -36,6 +36,24 @@
     try{if(R.logo&&!sessionStorage.getItem('dineos-splash-'+id)){sessionStorage.setItem('dineos-splash-'+id,'1');
       var s=document.createElement('div');s.className='bsplash';s.innerHTML='<img'+(R.logo_badge?' class="badge"':'')+' src="'+esc(R.logo)+'" alt="" onerror="this.remove()"><b>'+esc(R.name)+'</b>';document.body.appendChild(s);setTimeout(function(){s.remove()},1900)}}catch(e){}
   }
+  function sset(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}function sget(k){try{return sessionStorage.getItem(k)}catch(e){return null}}
+  function hash(t){var h=0;for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return String(h)}
+  function fol(){var R=M.restaurant,s=R.social||{},L=[];
+    if(s.ig)L.push(['Instagram',s.ig]);
+    if(s.wa)L.push(['WhatsApp us','https://wa.me/'+(s.wa.length===10?'91'+s.wa:s.wa)]);
+    if(s.maps)L.push(['Find us on Maps',s.maps]);
+    if(R.review_url)L.push(['Rate us on Google',R.review_url]);
+    return L.length?'<div class="fol"><p class="eyebrow">Follow '+esc(R.name)+'</p><div>'+L.map(function(a){return '<a class="btn ghost sm" target="_blank" rel="noopener" href="'+esc(a[1])+'">'+a[0]+'</a>'}).join('')+'</div></div>':''}
+  function offer(p){var b=M.restaurant.banner;if(!b||p.querySelector('.offer'))return;var k='dineos-offer-'+M.restaurant.id+'-'+hash(b);if(sget(k))return;
+    var d=document.createElement('div');d.className='offer';d.setAttribute('role','status');d.innerHTML='<span>'+esc(b)+'</span><button type="button" aria-label="Close offer">×</button>';
+    d.querySelector('button').onclick=function(){sset(k,'1');d.remove()};p.insertBefore(d,p.firstChild)}
+  var trkObs=null;
+  function trk(){try{var R=M&&M.restaurant;if(!R)return;var top=root.querySelector('.top');
+      if(top&&R.logo&&!top.querySelector('.tlogo')){var im=document.createElement('img');im.className='tlogo'+(R.logo_badge?' badge':'');im.src=R.logo;im.alt='';im.onerror=function(){im.remove()};top.insertBefore(im,top.firstChild)}
+      var fb=root.querySelector('#fbk'),f2=root.querySelector('#fol2');
+      if(fb&&fb.innerHTML.trim()){if(!f2){f2=document.createElement('div');f2.id='fol2';f2.innerHTML='<p class="thx">Thank you for dining at <b>'+esc(R.name)+'</b>.</p>'+fol();fb.parentNode.insertBefore(f2,fb.nextSibling)}}
+      else if(f2)f2.remove()}catch(e){}}
+  var _t=tracking;tracking=function(){_t.apply(this,arguments);try{if(!trkObs){trkObs=new MutationObserver(trk);trkObs.observe(root,{childList:true,subtree:true})}trk()}catch(e){}};
   render=function(){apply();_r.apply(this,arguments);
-    if(tab==='menu'){var p=document.getElementById('pane');if(p&&!p.querySelector('.pwr')){var d=document.createElement('p');d.className='pwr';d.innerHTML='Powered by <a href="https://dineos-85ay.vercel.app" target="_blank" rel="noopener">DINEOS</a>';p.appendChild(d)}}};
+    if(tab==='menu'){var p=document.getElementById('pane');if(p)offer(p);if(p&&!p.querySelector('.pwr')){var fh=fol();if(fh&&!p.querySelector('.fol')){var fd=document.createElement('div');fd.innerHTML=fh;p.appendChild(fd.firstChild)}var d=document.createElement('p');d.className='pwr';d.innerHTML='Powered by <a href="https://dineos-85ay.vercel.app" target="_blank" rel="noopener">DINEOS</a>';p.appendChild(d)}}};
 })();
