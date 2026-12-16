@@ -146,10 +146,12 @@
     mount:function(el){
       var hub=function(){
         el.innerHTML='<div class="gm"><h4>Play alone</h4><p class="sub">Calm games for while you wait. Nothing is uploaded; scores stay on this phone.</p><div id="gh"><button class="zq" style="all:unset;display:block;width:100%"></button></div></div>';
-        var gh=$('#gh',el);gh.innerHTML='<div class="zq"><button class="mode" data-g="quiz"><i>🧠</i><span><b>Quiz</b><small>Quick, Endless and Daily. 440+ questions</small></span></button><button class="mode" data-g="2048"><i>🔢</i><span><b>2048</b><small>Slide and join the numbers</small></span></button></div><div class="soon"><div><b>Sudoku</b><em>Coming soon</em></div><div><b>Chess vs computer</b><em>Coming soon</em></div><div><b>Word guess</b><em>Coming soon</em></div><div><b>Brick breaker</b><em>Coming soon</em></div></div>';
+        var gh=$('#gh',el);gh.innerHTML='<div class="zq"><button class="mode" data-g="quiz"><i>🧠</i><span><b>Quiz</b><small>Quick, Endless and Daily. 440+ questions</small></span></button><button class="mode" data-g="2048"><i>🔢</i><span><b>2048</b><small>Slide and join the numbers</small></span></button><button class="mode" data-g="sudoku"><i>🔲</i><span><b>Sudoku</b><small>Easy, Medium, Hard and a Daily puzzle</small></span></button><button class="mode" data-g="chess"><i>♞</i><span><b>Chess vs computer</b><small>Three levels. Play White or Black</small></span></button><button class="mode" data-g="word"><i>🔤</i><span><b>Word guess</b><small>Daily word, everyday words and food words</small></span></button><button class="mode" data-g="brick"><i>🧱</i><span><b>Brick breaker</b><small>Bounce, break and catch the gifts</small></span></button></div>';
         [].forEach.call(gh.querySelectorAll('[data-g]'),function(b){b.onclick=function(){open(b.dataset.g)}})};
       var open=function(g){
         if(g==='quiz'){quizSolo(el,hub);return}
+        if(window.Solo&&window.Solo[g]){el.innerHTML='<div class="gm zq"><button class="back" id="zb">← All games</button><div id="gb2" style="margin-top:6px"></div></div>';$('#zb',el).onclick=hub;var bx=$('#gb2',el);bx.classList.add('sgw');window.Solo[g](bx);return}
+        if(g!=='2048'){el.innerHTML='<div class="gm zq"><button class="back" id="zb">← All games</button><p class="sub">This game could not load. Check your internet and try again.</p></div>';$('#zb',el).onclick=hub;return}
         el.innerHTML='<div class="gm zq"><button class="back" id="zb">← All games</button><h4>2048</h4><p class="sub">Your best score is kept on this phone.</p><div id="gb2"></div></div>';$('#zb',el).onclick=hub;g2048($('#gb2',el))};
       hub()}
   };
