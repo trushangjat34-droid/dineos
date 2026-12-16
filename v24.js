@@ -11,10 +11,11 @@
     cust:['Customers','Your regulars, their visits and their reward points.','M16 8a4 4 0 1 0-8 0 4 4 0 0 0 8 0M4 21a8 8 0 0 1 16 0'],
     hist:['Bills','Past bills and invoices. Open one to print or share it.','M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6'],
     mkt:['Marketing','Everything that brings guests back: rewards, offers, Google reviews, photo moments, music and feedback.','M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1zM17 9a4 4 0 0 1 0 6'],
+    share:['Share & Posters','Share your menu link, make a menu card and festival posters with your logo.','M12 3v12M8 7l4-4 4 4M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6'],
     team:['Team','Your staff, their shifts and attendance.','M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20a6 6 0 0 1 12 0M17 8a3 3 0 0 1 0 6M21 20a5 5 0 0 0-4-5'],
     rest:['Settings','Your restaurant details, GST and legal details.','M4 7h10M18 7h2M4 17h2M10 17h10M14 5v4M8 15v4']
   };
-  var G=[['DAILY',['kitchen','menu','tables']],['BUSINESS',['dash','cust','hist']],['GROW',['mkt']],['MANAGE',['team','rest']]];
+  var G=[['DAILY',['kitchen','menu','tables']],['BUSINESS',['dash','cust','hist']],['GROW',['mkt','share']],['MANAGE',['team','rest']]];
   var PRIMARY=['kitchen','menu','tables','dash'];
   var obs=null,seen=null;
 

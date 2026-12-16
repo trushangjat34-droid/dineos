@@ -87,3 +87,5 @@ body .pwr{text-align:center;color:var(--mut);font-size:.75rem;margin:22px 0 90px
 #fol2{margin:6px 0 14px;text-align:center}#fol2 .thx{font-size:.95rem;margin:10px 0 0}#fol2 .fol{margin:12px 0 0}
 .tlogo{display:block;width:44px;height:44px;object-fit:contain;border-radius:10px;margin-bottom:8px}.tlogo.badge{background:#fff;padding:4px;box-sizing:border-box}
 .fbk a.btn{display:flex!important;align-items:center;justify-content:center}
+
+.shr{text-align:center;margin:18px 0 4px}

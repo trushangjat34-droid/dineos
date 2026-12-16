@@ -38,6 +38,9 @@
   }
   function sset(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}function sget(k){try{return sessionStorage.getItem(k)}catch(e){return null}}
   function hash(t){var h=0;for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return String(h)}
+  function shurl(){return location.origin+location.pathname.replace(/[^/]*$/,'')+'order.html?r='+encodeURIComponent(M.restaurant.slug||new URLSearchParams(location.search).get('r'))+'&t=pickup'}
+  function shr(){var R=M.restaurant;if(!R||!R.takeaway)return '';return '<div class="shr"><button type="button" class="btn ghost sm" data-shr="1">Share this menu with friends</button></div>'}
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-shr]');if(!b||!M||!M.restaurant)return;var t='Have a look at the '+M.restaurant.name+' menu: '+shurl();if(navigator.share)navigator.share({text:t}).catch(function(){});else window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener')});
   function fol(){var R=M.restaurant,s=R.social||{},L=[];
     if(s.ig)L.push(['Instagram',s.ig]);
     if(s.wa)L.push(['WhatsApp us','https://wa.me/'+(s.wa.length===10?'91'+s.wa:s.wa)]);
@@ -55,5 +58,5 @@
       else if(f2)f2.remove()}catch(e){}}
   var _t=tracking;tracking=function(){_t.apply(this,arguments);try{if(!trkObs){trkObs=new MutationObserver(trk);trkObs.observe(root,{childList:true,subtree:true})}trk()}catch(e){}};
   render=function(){apply();_r.apply(this,arguments);
-    if(tab==='menu'){var p=document.getElementById('pane');if(p)offer(p);if(p&&!p.querySelector('.pwr')){var fh=fol();if(fh&&!p.querySelector('.fol')){var fd=document.createElement('div');fd.innerHTML=fh;p.appendChild(fd.firstChild)}var d=document.createElement('p');d.className='pwr';d.innerHTML='Powered by <a href="https://dineos-85ay.vercel.app" target="_blank" rel="noopener">DINEOS</a>';p.appendChild(d)}}};
+    if(tab==='menu'){var p=document.getElementById('pane');if(p)offer(p);if(p&&!p.querySelector('.pwr')){var fh=fol();if(fh&&!p.querySelector('.fol')){var fd=document.createElement('div');fd.innerHTML=fh;p.appendChild(fd.firstChild)}var sh=shr();if(sh&&!p.querySelector('.shr')){var sd=document.createElement('div');sd.innerHTML=sh;p.appendChild(sd.firstChild)}var d=document.createElement('p');d.className='pwr';d.innerHTML='Powered by <a href="https://dineos-85ay.vercel.app" target="_blank" rel="noopener">DINEOS</a>';p.appendChild(d)}}};
 })();
