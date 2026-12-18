@@ -44,7 +44,8 @@ async function loadActive(){
   if(!window.DB||!slug){root.innerHTML='<p class="pg hint">This menu link is not valid. Please scan the QR code on your table again.</p>';return}
   const r=await DB.sb.rpc('get_menu',{p_slug:slug});if(r.error||!r.data){root.innerHTML='<p class="pg hint">Restaurant not found.</p>';return}
   if(pickup&&!(r.data.restaurant&&r.data.restaurant.takeaway)){root.innerHTML='<p class="pg hint">Pickup orders are not available at this restaurant. Please scan the QR code on your table.</p>';return}
-  M=r.data;document.title=M.restaurant.name+' · Menu';await loadActive();actKey=act?act.o.status+act.o.payment_status:'';render();
+  M=r.data;document.title=M.restaurant.name+' · Menu';
+  try{if(window.DineosLang&&DineosLang.menu){const L=[];(M.categories||[]).forEach(c=>L.push({n:c.name,hi:c.name_hi,gu:c.name_gu}));(M.items||[]).forEach(i=>{L.push({n:i.name,hi:i.name_hi,gu:i.name_gu,d:i.description,dhi:i.desc_hi,dgu:i.desc_gu});(i.options||[]).forEach(g=>{L.push({n:g.name});(g.choices||[]).forEach(c=>L.push({n:c.name}))})});DineosLang.menu(L)}}catch(e){}await loadActive();actKey=act?act.o.status+act.o.payment_status:'';render();
   setInterval(async()=>{if(document.hidden||trkOn)return;await loadActive();const k=act?act.o.status+act.o.payment_status:'';if(k!==actKey){actKey=k;if(!open)render()}},12000)
 })();
 const disc=()=>{const R=M.restaurant;if(!R.rewards||!rw.use||rw.pts==null)return 0;return Math.min(rw.use*R.point_value,Math.floor((sub()-cpd())*R.max_pct/100))};
