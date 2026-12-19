@@ -19,6 +19,7 @@ async function run(btn,fn){const o=btn.innerHTML;btn.disabled=true;try{await fn(
   const s=await DB.session();window._em=s&&s.user?s.user.email:'';
   if(!s){app.innerHTML=`<div class="panel formw gate"><p class="eyebrow">Console</p><h2 class="t" style="font-size:1.2rem;margin:10px 0">Please log in</h2><p class="hint" style="margin-bottom:18px">Sign in to manage your restaurant.</p><a class="btn" href="index.html#login">Log in</a></div>`;return}
   $('#who').textContent=s.user.email;$('#out').hidden=false;$('#out').onclick=async()=>{await DB.logout();location.href='index.html'};
+  if(window.V40&&await V40.terms(s.user))return;
   const m=must(await DB.sb.from('members').select('role,restaurant_id,restaurants(*)').eq('user_id',s.user.id).limit(1));
   if(!m.length){const rq=await DB.sb.from('staff_requests').select('status').eq('user_id',s.user.id);if((rq.data||[]).some(x=>x.status==='pending')){staffWait();return}onboard(new URLSearchParams(location.search).get('venue')||'');return}
   R=m[0].restaurants;role=m[0].role;if(role==='staff')tab='kitchen';
