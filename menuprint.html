@@ -1,12 +1,13 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Print menu · DINEOS</title><link rel="icon" href="emblem.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:wght@500;600;700&family=Poppins:wght@400;500;600;800&family=Dancing+Script:wght@600;700&family=Anton&family=Inter:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Gujarati:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="menuprint.css">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:wght@500;600;700&family=Poppins:wght@400;500;600;800&family=Dancing+Script:wght@600;700&family=Anton&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=Caveat:wght@600;700&family=Pacifico&family=Bangers&family=Special+Elite&family=DM+Serif+Display&family=Playfair+Display:wght@600;800&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Gujarati:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="menuprint.css"><link rel="stylesheet" href="menuprint2.css">
 </head><body>
 <div id="ui">
   <div class="uh"><a href="console.html" class="back">← Console</a><b>Print designed menu</b><button class="pbtn" id="pr">Print / Save PDF</button></div>
   <div class="themes" id="themes"></div>
-  <details class="opts" open><summary>Edit design</summary>
+  <div class="tabs" id="tabs"><button data-tab="design" class="on">Design</button><button data-tab="dishes">Arrange dishes</button><button data-tab="photos">Photos</button></div>
+  <div class="tp" id="tp-design">
     <div class="grid">
       <label>Headline<input id="o-title" maxlength="40"></label>
       <label>Small line above headline<input id="o-sub" maxlength="40"></label>
@@ -15,12 +16,15 @@
       <label>Accent colour<input type="color" id="o-ac"></label>
       <label>Paper<select id="o-size"><option value="A4">A4</option><option value="A3">A3 (poster)</option><option value="A5">A5 (small)</option></select></label>
     </div>
-    <div class="chk"><label><input type="checkbox" id="o-price" checked> Prices</label><label><input type="checkbox" id="o-desc" checked> Descriptions</label><label><input type="checkbox" id="o-photo" checked> Dish photos</label><label><input type="checkbox" id="o-veg" checked> Veg / non-veg dots</label><label id="qrl"><input type="checkbox" id="o-qr"> QR code to order</label></div>
+    <div class="chk"><label><input type="checkbox" id="o-price" checked> Prices</label><label><input type="checkbox" id="o-desc" checked> Descriptions</label><label><input type="checkbox" id="o-photo" checked> Photos</label><label><input type="checkbox" id="o-veg" checked> Veg / non-veg dots</label><label id="qrl"><input type="checkbox" id="o-qr"> QR code to order</label></div>
     <p class="note">Tip: on a phone, tap "Print / Save PDF", then choose "Save as PDF" to send it to a print shop. Turn off "Headers and footers" if your print dialog shows it.</p>
-  </details>
+  </div>
+  <div class="tp" id="tp-dishes" hidden></div>
+  <div class="tp" id="tp-photos" hidden></div>
   <p id="msg" class="note"></p>
 </div>
 <div id="wrap"><div id="paper"></div></div>
+<input type="file" id="upfile" accept="image/*" hidden>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="config.js"></script><script src="db.js"></script><script src="menuprint.js"></script>
