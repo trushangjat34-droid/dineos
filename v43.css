@@ -28,3 +28,15 @@
 @keyframes v43tw{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1.2)}}
 @media (prefers-reduced-motion:reduce){.v43st i,.v43spk i,.v43cups i.pop,.v43top>*{animation:none}.v43vw,.v43cd{transition:none}}
 .v43bt .btn.ghost{color:#fff;border-color:rgba(255,255,255,.5);background:rgba(255,255,255,.08)}
+/* v43b: stronger steam/sparkle, drawn over the dish photo */
+.v43st,.v43spk{top:8px;left:16px;width:76px;height:76px;z-index:2}
+.v43st.im,.v43spk.im{left:16px;top:16px}
+.v43st:not(.im),.v43spk:not(.im){left:auto;right:96px;top:10px;width:40px;height:40px}
+.v43st i{bottom:12px;width:7px;height:30px;border-radius:7px;background:linear-gradient(to top,rgba(255,255,255,.95),rgba(255,255,255,0));filter:blur(2.2px);box-shadow:0 0 8px rgba(255,255,255,.6);animation:v43steam2 2.4s infinite ease-out}
+.v43st i:nth-child(1){left:20px}.v43st i:nth-child(2){left:34px;animation-delay:.7s}.v43st i:nth-child(3){left:48px;animation-delay:1.4s}
+.v43st:not(.im) i{background:linear-gradient(to top,var(--gold),transparent);box-shadow:none}
+.v43spk i{width:13px;height:13px;background:#fff3c4;filter:drop-shadow(0 0 4px #ffd36a);animation:v43tw2 1.9s infinite}
+.v43spk i:nth-child(1){left:12px;top:14px}.v43spk i:nth-child(2){left:52px;top:8px;animation-delay:.6s}.v43spk i:nth-child(3){left:36px;top:46px;animation-delay:1.2s}
+.v43spk:not(.im) i{background:var(--gold)}
+@keyframes v43steam2{0%{transform:translateY(8px) scaleX(.8);opacity:0}30%{opacity:1}100%{transform:translateY(-26px) scaleX(2);opacity:0}}
+@keyframes v43tw2{0%,100%{opacity:0;transform:scale(.2) rotate(0)}50%{opacity:1;transform:scale(1.2) rotate(45deg)}}
