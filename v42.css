@@ -1,0 +1,12 @@
+.v42shr{margin:22px 16px 6px;text-align:center}
+.v42row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.v42ic{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:84px;padding:12px 10px;border-radius:16px;border:1px solid var(--line,rgba(255,255,255,.14));background:linear-gradient(160deg,var(--glass,rgba(255,255,255,.08)),transparent);color:var(--tx,#fff);font:500 .72rem var(--fb,inherit);cursor:pointer;transition:transform .15s}
+.v42ic:active{transform:scale(.94)}.v42ic svg{width:26px;height:26px}.v42ic.done{border-color:var(--gold)}
+.fol .btn.sm,.fol a.btn{display:inline-flex;align-items:center;gap:8px}.fol .btn svg{flex:none;width:18px;height:18px}
+.fol a.btn:first-child{border-color:var(--gold)}
+.v42g{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;font-size:.82rem;color:var(--mut)}
+.v42g a{display:inline-flex;align-items:center;gap:8px;color:var(--mut);text-decoration:underline}
+.fbk .stars{justify-content:center}.fbk .stars button{color:#d6d6d6;opacity:.55}.fbk .stars button.on{color:#FBBC04;opacity:1}
+.v42map{position:relative;margin:12px auto 0;max-width:420px;border-radius:18px;overflow:hidden;border:1px solid var(--line,rgba(255,255,255,.14));height:210px;background:var(--glass,#222)}
+.v42map iframe{width:100%;height:100%;border:0;display:block}
+.v42dir{position:absolute;left:10px;bottom:10px;box-shadow:0 4px 14px rgba(0,0,0,.35);display:inline-flex;align-items:center;gap:8px}

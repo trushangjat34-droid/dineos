@@ -10,6 +10,7 @@ const squadEl=document.createElement('div'),soloEl=document.createElement('div')
 function toast(m,k=''){const t=document.createElement('div');t.className='toast '+k;t.textContent=m;$('#toasts').appendChild(t);window.SFX&&SFX.play(k==='bad'?'error':'tick');setTimeout(()=>t.remove(),3600)}
 const by=id=>M.items.find(i=>i.id===id);
 const keyOf=(id,opts)=>opts&&opts.length?id+'|'+opts.join('~'):id;
+window.__V43={get M(){return M},get cart(){return cart},keyOf,addKey(k,n){cart[k]=(cart[k]||0)+(n||1);render()}};
 const parse=k=>{const a=k.split('|');return{id:a[0],opts:a[1]?a[1].split('~'):[]}};
 const hasOpt=it=>it&&it.options&&it.options.length>0;
 const unit=k=>{const p=parse(k),it=by(p.id);let base=+it.price,add=0;(it.options||[]).forEach(g=>g.choices.forEach(c=>{if(p.opts.includes(c.name)){if(g.type==='size')base=+c.price;else add+=+c.price}}));return base+add};
@@ -144,6 +145,7 @@ async function place(){
   placing=false;if(r.error){toast(r.error.message,'bad');render();return}if(r.data.error){rw.msg=r.data.error;toast(r.data.error,'bad');render();return}
   try{if(useR)localStorage.setItem('dineos-phone',rw.phone)}catch(e){}
   try{localStorage.setItem(KEY,JSON.stringify({token:r.data.token,at:Date.now()}))}catch(e){}
+  try{window.dispatchEvent(new CustomEvent('dineos:placed',{detail:{lines:lines.map(l=>({id:l.id,qty:l.qty,opts:l.opts}))}}))}catch(e){}
   cart={};for(const k in NOTE)delete NOTE[k];cp={in:'',ok:false,code:'',disc:0,title:'',msg:'',forSub:-1};open=false;acct.data=null;confetti();tracking(r.data.token)}
 /* ---- order tracking (own screen, opened from the banner or after ordering) ---- */
 let trkOn=false;
@@ -165,7 +167,7 @@ function tracking(token){
   let fbRate=0,fbDone=null;
   function fbRender(o){const box=$('#fbk');if(!box)return;if(!(o.status==='ready'||o.status==='completed')){box.innerHTML='';box.dataset.sig='';return}
     const url=(fbDone&&fbDone.url)||(o.restaurant&&o.restaurant.review_url)||(M&&M.restaurant&&M.restaurant.review_url)||'',rating=fbDone?fbDone.rating:o.rated,sig=(rating||0)+'|'+url;
-    if(rating){if(box.dataset.sig===sig)return;box.dataset.sig=sig;box.innerHTML=`<div class="fbk"><b>Thank you for your feedback</b><p class="hint" style="margin-top:6px">${rating>=4?'We are glad you enjoyed it.':'It goes straight to the restaurant so they can improve.'}</p>${url?`<a class="btn" style="margin-top:12px;display:block;text-align:center" href="${esc(url)}" target="_blank" rel="noopener">Share your experience on Google</a>`:''}</div>`;return}
+    if(rating){if(box.dataset.sig===sig)return;box.dataset.sig=sig;box.innerHTML=`<div class="fbk"><div class="stars" aria-hidden="true">${[1,2,3,4,5].map(n=>`<button type="button" tabindex="-1" class="${n<=rating?'on':''}">★</button>`).join('')}</div><b>Thank you for your feedback</b><p class="hint" style="margin-top:6px">${rating>=4?'We are glad you enjoyed it.':'It goes straight to the restaurant so they can improve.'}</p>${url?`<div class="v42g"><span>Want to also post it on Google?</span><a href="${esc(url)}" target="_blank" rel="noopener">Optional</a></div>`:''}</div>`;return}
     if(box.dataset.sig==='ask')return;box.dataset.sig='ask';
     box.innerHTML=`<div class="fbk"><b>How was your meal?</b><div class="stars" role="radiogroup" aria-label="Rating">${[1,2,3,4,5].map(n=>`<button type="button" data-st="${n}" aria-label="${n} star${n>1?'s':''}">★</button>`).join('')}</div><textarea id="fbc" rows="2" maxlength="300" placeholder="Tell the restaurant (optional)"></textarea><button class="btn" id="fbs" disabled style="width:100%;margin-top:10px">Send feedback</button></div>`;
     box.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{fbRate=+b.dataset.st;box.querySelectorAll('[data-st]').forEach(x=>x.classList.toggle('on',+x.dataset.st<=fbRate));$('#fbs').disabled=false;try{navigator.vibrate&&navigator.vibrate(6)}catch(x){}});
