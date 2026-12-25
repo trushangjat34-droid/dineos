@@ -15,3 +15,4 @@
 #wat.full{top:0;height:100vh;height:100dvh;border-radius:0;border-top:0;display:flex;flex-direction:column;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px))}#wat.full #watf{flex:1;min-height:0;display:flex;flex-direction:column}#wat.full #watf>div:first-child,#wat.full iframe{flex:1;height:auto!important;min-height:0;border-radius:8px}#wat.full .mn{display:none}#wat.full .mc{margin-top:6px}
 @media (orientation:landscape){#wat.full .mh,#wat.full .v47ch{display:none}#wat.full .mc button{min-height:32px;padding:4px 10px}}
 @media (prefers-reduced-motion:reduce){#wat{transition:none}}
+#wat.full #watf>.wbox{flex:1;min-height:0;height:auto!important;max-height:none!important}#wat.full #watf>.wshort{width:min(100%,calc(100dvh*9/16))!important;margin:0 auto}#wat .wbox iframe{width:100%;height:100%}

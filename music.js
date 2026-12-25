@@ -5,6 +5,7 @@
       if(h==='open.spotify.com'){var m=x.pathname.match(/\/(playlist|album|track|artist|show|episode)\/([A-Za-z0-9]+)/);if(m)return{k:'sp',src:'https://open.spotify.com/embed/'+m[1]+'/'+m[2]+'?utm_source=generator&theme=0',h:m[1]==='track'?152:352}}
       if(h==='youtube.com'||h==='music.youtube.com'||h==='youtu.be'){var list=x.searchParams.get('list'),v=x.searchParams.get('v')||(h==='youtu.be'?x.pathname.slice(1):'');
         if(list&&/^[A-Za-z0-9_-]+$/.test(list))return{k:'yt',list:list,vid:(v&&/^[A-Za-z0-9_-]{6,15}$/.test(v)?v:''),src:'https://www.youtube-nocookie.com/embed/'+(v&&/^[A-Za-z0-9_-]{6,15}$/.test(v)?v:'videoseries')+'?list='+list+'&rel=0&playsinline=1',h:230};
+        var sm=h!=='youtu.be'&&/^\/(shorts|live)\/([A-Za-z0-9_-]{6,15})/.exec(x.pathname);if(sm)return{k:'yt',list:'',vid:sm[2],short:sm[1]==='shorts',src:'https://www.youtube-nocookie.com/embed/'+sm[2]+'?rel=0&playsinline=1',h:230};
         if(v&&/^[A-Za-z0-9_-]{6,15}$/.test(v))return{k:'yt',list:'',vid:v,src:'https://www.youtube-nocookie.com/embed/'+v+'?rel=0&playsinline=1',h:230}}
     }catch(e){}return null}
   window.DineosEmbed=embed;

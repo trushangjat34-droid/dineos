@@ -12,9 +12,9 @@
   function place(){if(!btn)return;btn.style.right='14px';btn.style.bottom='calc('+(document.getElementById('bgm')?206:150)+'px + env(safe-area-inset-bottom,0px))'}
   function stop(){try{p&&p.destroy&&p.destroy()}catch(x){}p=null;var h=$('#watf');if(h)h.innerHTML=''}
   function play(i){cur=i;stop();var h=$('#watf'),e=window.DineosEmbed&&window.DineosEmbed(list[i].url);if(!h||!e||e.k!=='yt')return;
-    var d=document.createElement('div');d.style.cssText='width:100%;height:230px;border-radius:12px;overflow:hidden;background:#000';h.appendChild(d);
+    var d=document.createElement('div');var sh=!!e.short,wr=document.createElement('div');wr.className='wbox'+(sh?' wshort':'');wr.style.cssText=sh?'width:min(100%,calc(62vh*9/16));height:62vh;max-height:560px;margin:0 auto;border-radius:12px;overflow:hidden;background:#000':'width:100%;height:230px;border-radius:12px;overflow:hidden;background:#000';wr.appendChild(d);h.appendChild(wr);
     ytApi(function(){var pv={playsinline:1,rel:0,modestbranding:1,mute:1,cc_load_policy:1};if(e.list){pv.listType='playlist';pv.list=e.list}
-      p=new YT.Player(d,{width:'100%',height:230,videoId:e.list?undefined:e.vid,playerVars:pv,events:{onReady:function(ev){try{ev.target.mute();muted=true;sbtn()}catch(x){}},onStateChange:function(ev){if(ev.data===1){try{window.DineosMusic&&window.DineosMusic.pause()}catch(x){}}}}});
+      p=new YT.Player(d,{width:'100%',height:'100%',videoId:e.list?undefined:e.vid,playerVars:pv,events:{onReady:function(ev){try{ev.target.mute();muted=true;sbtn()}catch(x){}},onStateChange:function(ev){if(ev.data===1){try{window.DineosMusic&&window.DineosMusic.pause()}catch(x){}}}}});
       setTimeout(function(){try{var f=p.getIframe();f.setAttribute('allowfullscreen','');f.setAttribute('allow','autoplay; encrypted-media; fullscreen; picture-in-picture; screen-wake-lock')}catch(x){}},700)})}
   function sbtn(){var b=$('#wat [data-w="s"]');if(b)b.textContent=muted?t('son'):t('soff')}
   function fsOff(){sheet.classList.remove('full');var b=$('#wat [data-w="f"]');if(b)b.textContent=t('fs');try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(x){}}
