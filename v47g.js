@@ -1,0 +1,31 @@
+/* v47 "While you wait" card on the order tracking screen: food quiz + quick links to games, music and watch. No money, no prizes. */
+(function(){
+var root=document.getElementById('root');if(!root)return;
+function lang(){var l=(document.documentElement.lang||'en').slice(0,2);return l==='hi'||l==='gu'?l:'en'}
+var Q=[
+ {q:{en:'Which spice is the most expensive in the world by weight?',hi:'वज़न के हिसाब से दुनिया का सबसे महँगा मसाला कौन सा है?',gu:'વજન પ્રમાણે દુનિયાનો સૌથી મોંઘો મસાલો કયો છે?'},o:[{en:'Saffron',hi:'केसर',gu:'કેસર'},{en:'Cumin',hi:'जीरा',gu:'જીરું'},{en:'Black pepper',hi:'काली मिर्च',gu:'કાળા મરી'}],a:0,f:{en:'It takes around 150 flowers to make just 1 gram of saffron.',hi:'सिर्फ़ 1 ग्राम केसर बनाने में लगभग 150 फूल लगते हैं।',gu:'માત્ર 1 ગ્રામ કેસર બનાવવા લગભગ 150 ફૂલ લાગે છે.'}},
+ {q:{en:'Which sweet is fried first and then soaked in sugar syrup?',hi:'कौन सी मिठाई पहले तली जाती है और फिर चाशनी में डुबोई जाती है?',gu:'કઈ મીઠાઈ પહેલા તળાય છે અને પછી ચાસણીમાં ડુબાડાય છે?'},o:[{en:'Gulab jamun',hi:'गुलाब जामुन',gu:'ગુલાબ જાંબુ'},{en:'Rasgulla',hi:'रसगुल्ला',gu:'રસગુલ્લા'},{en:'Kulfi',hi:'कुल्फी',gu:'કુલ્ફી'}],a:0,f:{en:'"Gulab" comes from the Persian words for rose water.',hi:'"गुलाब" शब्द फ़ारसी के गुलाब जल से आया है।',gu:'"ગુલાબ" શબ્દ ફારસી ગુલાબજળ પરથી આવ્યો છે.'}},
+ {q:{en:'Which steamed snack is Gujarat famous for?',hi:'गुजरात किस भाप में पके नाश्ते के लिए मशहूर है?',gu:'ગુજરાત કયા બાફેલા નાસ્તા માટે પ્રખ્યાત છે?'},o:[{en:'Dhokla',hi:'ढोकला',gu:'ઢોકળા'},{en:'Dosa',hi:'डोसा',gu:'ઢોસા'},{en:'Samosa',hi:'समोसा',gu:'સમોસા'}],a:0,f:{en:'Dhokla is steamed, not fried, so it stays light.',hi:'ढोकला भाप में पकता है, तला नहीं जाता, इसलिए हल्का रहता है।',gu:'ઢોકળા બાફેલા હોય છે, તળેલા નહીં, એટલે હળવા રહે છે.'}},
+ {q:{en:'Paneer is made from which ingredient?',hi:'पनीर किस चीज़ से बनता है?',gu:'પનીર શામાંથી બને છે?'},o:[{en:'Milk',hi:'दूध',gu:'દૂધ'},{en:'Soybean',hi:'सोयाबीन',gu:'સોયાબીન'},{en:'Potato',hi:'आलू',gu:'બટાકા'}],a:0,f:{en:'It is made by curdling hot milk with lemon juice or vinegar.',hi:'गर्म दूध को नींबू के रस या सिरके से फाड़कर बनता है।',gu:'ગરમ દૂધને લીંબુના રસ કે સરકાથી ફાડીને બને છે.'}},
+ {q:{en:'Coffee beans are actually the seeds of a...',hi:'कॉफ़ी बीन्स असल में किसके बीज होते हैं?',gu:'કોફી બીન્સ ખરેખર શેના બીજ છે?'},o:[{en:'Fruit',hi:'फल',gu:'ફળ'},{en:'Leaf',hi:'पत्ता',gu:'પાંદડું'},{en:'Root',hi:'जड़',gu:'મૂળ'}],a:0,f:{en:'A coffee cherry usually holds two seeds, the beans.',hi:'एक कॉफ़ी चेरी में आमतौर पर दो बीज, यानी बीन्स होते हैं।',gu:'એક કોફી ચેરીમાં સામાન્ય રીતે બે બીજ, એટલે બીન્સ હોય છે.'}},
+ {q:{en:'Which of these is a South Indian dish?',hi:'इनमें से कौन सा दक्षिण भारतीय व्यंजन है?',gu:'આમાંથી કઈ વાનગી દક્ષિણ ભારતીય છે?'},o:[{en:'Idli',hi:'इडली',gu:'ઇડલી'},{en:'Rajma',hi:'राजमा',gu:'રાજમા'},{en:'Litti',hi:'लिट्टी',gu:'લિટ્ટી'}],a:0,f:{en:'Idli batter is fermented rice and urad dal, which makes it soft.',hi:'इडली का घोल चावल और उड़द दाल को फ़र्मेंट करके बनता है, इसलिए नरम होती है।',gu:'ઇડલીનું ખીરું ચોખા અને અડદની દાળ આથો લાવીને બને છે, એટલે નરમ રહે છે.'}},
+ {q:{en:'Which country is pizza originally from?',hi:'पिज़्ज़ा मूल रूप से किस देश का है?',gu:'પિઝા મૂળ કયા દેશનો છે?'},o:[{en:'Italy',hi:'इटली',gu:'ઇટાલી'},{en:'France',hi:'फ़्रांस',gu:'ફ્રાન્સ'},{en:'Spain',hi:'स्पेन',gu:'સ્પેન'}],a:0,f:{en:'The Margherita is said to be named after Queen Margherita of Italy.',hi:'कहा जाता है कि मार्गेरिटा का नाम इटली की रानी मार्गेरिटा पर पड़ा।',gu:'કહેવાય છે કે માર્ગેરિટાનું નામ ઇટાલીની રાણી માર્ગેરિટા પરથી પડ્યું.'}}
+];
+var UI={t:{en:'While you wait',hi:'इंतज़ार के दौरान',gu:'રાહ જોતી વખતે'},q:{en:'Food quiz',hi:'फ़ूड क्विज़',gu:'ફૂડ ક્વિઝ'},nx:{en:'Next question',hi:'अगला सवाल',gu:'આગળનો પ્રશ્ન'},ok:{en:'Correct!',hi:'सही!',gu:'સાચું!'},no:{en:'Not quite.',hi:'सही नहीं।',gu:'બરાબર નહીં.'},g:{en:'🎮 Play a game',hi:'🎮 गेम खेलें',gu:'🎮 ગેમ રમો'},m:{en:'🎵 Music',hi:'🎵 संगीत',gu:'🎵 સંગીત'},w:{en:'▶ Watch',hi:'▶ देखें',gu:'▶ જુઓ'},sc:{en:'Score',hi:'स्कोर',gu:'સ્કોર'}};
+function u(k){return UI[k][lang()]}
+var qi=Math.floor(Math.random()*Q.length),pick=-1,score=0,asked=0,order=[];
+function shuffle(n){var a=[];for(var i=0;i<n;i++)a.push(i);for(var j=n-1;j>0;j--){var k=Math.floor(Math.random()*(j+1)),t=a[j];a[j]=a[k];a[k]=t}return a}
+function opts(){var q=Q[qi];if(!order.length||order.q!==qi){order=shuffle(q.o.length);order.q=qi}return order}
+function html(){var q=Q[qi],L=lang(),od=opts(),h='<p class="eyebrow">'+u('t')+'</p><div class="v47q"><p class="v47qh">'+u('q')+(asked?' · '+u('sc')+' '+score+'/'+asked:'')+'</p><p class="v47qq">'+q.q[L]+'</p><div class="v47o">';
+ od.forEach(function(i){var cls='';if(pick>=0){if(i===q.a)cls=' right';else if(i===pick)cls=' wrong'}h+='<button type="button" data-v47o="'+i+'" class="'+cls+'"'+(pick>=0?' disabled':'')+'>'+q.o[i][L]+'</button>'});
+ h+='</div>';if(pick>=0)h+='<p class="v47f"><b>'+(pick===q.a?u('ok'):u('no'))+'</b> '+q.f[L]+'</p><button type="button" class="btn sm" data-v47n="1">'+u('nx')+'</button>';
+ h+='</div><div class="v47l"><button type="button" data-v47g="1">'+u('g')+'</button>'+(document.getElementById('bgm')?'<button type="button" data-v47m="1">'+u('m')+'</button>':'')+(document.getElementById('wtc')?'<button type="button" data-v47w="1">'+u('w')+'</button>':'')+'</div>';return h}
+function draw(){var c=document.querySelector('.v47w');if(c)c.innerHTML=html()}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(!b||!b.closest('.v47w'))return;
+ if(b.dataset.v47o!=null&&pick<0){pick=+b.dataset.v47o;asked++;if(pick===Q[qi].a)score++;try{navigator.vibrate&&navigator.vibrate(pick===Q[qi].a?[10,40,10]:20)}catch(x){}draw();return}
+ if(b.dataset.v47n){var n=qi;while(Q.length>1&&n===qi)n=Math.floor(Math.random()*Q.length);qi=n;pick=-1;draw();return}
+ if(b.dataset.v47g){var g=document.getElementById('gm');g&&g.scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(b.dataset.v47m){var m=document.getElementById('bgm');m&&m.click();return}
+ if(b.dataset.v47w){var w=document.getElementById('wtc');w&&w.click()}});
+new MutationObserver(function(){Promise.resolve().then(function(){var gm=document.getElementById('gm');if(!gm||document.querySelector('.v47w'))return;var c=document.createElement('div');c.className='v47w';c.innerHTML=html();gm.parentNode.insertBefore(c,gm)})}).observe(root,{childList:true,subtree:true});
+})();
