@@ -58,6 +58,7 @@ async function openR(id){
     $$('#mc [data-pv]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{must(await DB.sb.rpc('admin_review_payment',{p_rid:id,p_ok:b.dataset.pv==='1',p_note:$('#sm').value}));toast('Payment updated','ok');await load();draw();openR(id)}catch(x){toast(x.message,'bad');b.disabled=false}});
     $('#pm')&&($('#pm').onclick=async e=>{e.target.disabled=true;try{must(await DB.sb.rpc('admin_record_payment',{p_rid:id,p_amount:d.fee.amount,p_ref:'MANUAL'}));toast('Payment recorded','ok');await load();draw();openR(id)}catch(x){toast(x.message,'bad');e.target.disabled=false}});
     DB.sb.rpc('admin_get_paid_until',{p_id:id}).then(x=>{if(x.data&&$('#pu'))$('#pu').value=x.data});
+    window.v48detail&&window.v48detail(id);
     $('#pus').onclick=async e=>{e.target.disabled=true;try{must(await DB.sb.rpc('admin_set_paid_until',{p_id:id,p_date:$('#pu').value||null}));toast('Date saved','ok')}catch(x){toast(x.message,'bad')}e.target.disabled=false};
     $('#dl').onclick=()=>{$('#dz').hidden=false;$('#dl').hidden=true;$('#dc').focus()};
     $('#dgo').onclick=async e=>{if($('#dc').value.trim().toLowerCase()!==r.name.trim().toLowerCase()){toast('Type the restaurant name exactly to confirm','bad');return}e.target.disabled=true;try{must(await DB.sb.rpc('admin_delete_restaurant',{p_id:id}));toast('Restaurant deleted','ok');$('#modal').hidden=true;await load();draw()}catch(x){toast(x.message,'bad');e.target.disabled=false}};

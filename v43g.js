@@ -17,14 +17,14 @@ var T={
  add:{en:'Add',hi:'जोड़ें',gu:'ઉમેરો'},close:{en:'Close',hi:'बंद करें',gu:'બંધ કરો'}
 };
 function t(k){return T[k][lang()]}
-var TOTAL=6;
+var TOTAL=6;function RR(){var m=M();return m&&m.restaurant||{}}function tot(){var g=parseInt(RR().stamps_goal,10);return g>=3&&g<=12?g:6}
 /* ---- stamp card (opt-in per restaurant: brand.stamps, or ?stamps=1 to preview on this phone) ---- */
-function stampsOn(){var m=M();if(!m)return false;var b=m.restaurant&&m.restaurant.brand;return !!(b&&b.stamps)||lg('dineos-stamps-preview')==='1'}
+function stampsOn(){var m=M();if(!m)return false;var b=m.restaurant&&m.restaurant.brand;if(m.restaurant&&m.restaurant.stamps_locked)return false;return !!(m.restaurant&&m.restaurant.stamps_on)||!!(b&&b.stamps)||lg('dineos-stamps-preview')==='1'}
 if(qs.get('stamps')==='1')lg('dineos-stamps-preview','1');if(qs.get('stamps')==='0')lg('dineos-stamps-preview','0');
 function stampCount(){return parseInt(lg('dineos-stamps-'+slug)||'0',10)||0}
-function stampHtml(){var n=stampCount(),f=n>0&&n%TOTAL===0,k=f?TOTAL:n%TOTAL,cups='';
+function stampHtml(){var TOTAL=tot(),n=stampCount(),f=n>0&&n%TOTAL===0,k=f?TOTAL:n%TOTAL,cups='';
  for(var i=0;i<TOTAL;i++)cups+='<i class="'+(i<k?'on':'')+(i===k-1&&window.__v43new?' pop':'')+'"><svg viewBox="0 0 24 24"><path d="M4 8h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8z" fill="currentColor"/><path d="M16 9h2.5a2.5 2.5 0 0 1 0 5H16" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 21h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></i>';
- return '<div class="v43stamp"><p class="eyebrow">'+t('stampT')+'</p><div class="v43cups">'+cups+'</div><small>'+(f?t('stampF'):(TOTAL-k)+' '+t('stampN'))+'</small></div>'}
+ return '<div class="v43stamp"><p class="eyebrow">'+t('stampT')+'</p><div class="v43cups">'+cups+'</div><small>'+(f?(RR().stamps_reward?esc(RR().stamps_reward)+' — ':'')+t('stampF'):(TOTAL-k)+' '+t('stampN'))+'</small></div>'}
 /* ---- usual ---- */
 function usualLines(){try{var a=JSON.parse(lg('dineos-usual-'+slug)||'null');var m=M();if(!a||!a.length||!m)return null;
   var ok=a.every(function(l){return m.items.some(function(i){return i.id===l.id})});return ok?a:null}catch(e){return null}}
