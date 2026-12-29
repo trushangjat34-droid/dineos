@@ -33,7 +33,7 @@
         var m=document.querySelector('link[rel="manifest"]');if(!m){m=document.createElement('link');m.rel='manifest';document.head.appendChild(m)}m.href=url}
     }catch(e){}
     /* opening screen, once per visit */
-    try{if(R.logo&&!sessionStorage.getItem('dineos-splash-'+id)){sessionStorage.setItem('dineos-splash-'+id,'1');
+    if(window.__v51in){try{window.__v51in(R,id)}catch(e){}}else try{if(R.logo&&!sessionStorage.getItem('dineos-splash-'+id)){sessionStorage.setItem('dineos-splash-'+id,'1');
       var s=document.createElement('div');s.className='bsplash';s.innerHTML='<img'+(R.logo_badge?' class="badge"':'')+' src="'+esc(R.logo)+'" alt="" onerror="this.remove()"><b>'+esc(R.name)+'</b>';document.body.appendChild(s);setTimeout(function(){s.remove()},1900)}}catch(e){}
   }
   function sset(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}function sget(k){try{return sessionStorage.getItem(k)}catch(e){return null}}

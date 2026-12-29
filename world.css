@@ -1,0 +1,92 @@
+/* DINEOS v51 guest world layer */
+.w51{position:fixed;inset:0;z-index:250;background:var(--b);color:var(--t);display:flex;align-items:center;justify-content:center;overflow:hidden;transition:opacity .38s ease}
+.w51.out{opacity:0;pointer-events:none}
+.w51s,.w51s *{pointer-events:none}.w51s{position:absolute;inset:0;overflow:hidden}
+.w51c{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:0 24px;animation:w51up .7s .25s both cubic-bezier(.2,.8,.2,1)}
+.w51c img{width:112px;height:112px;object-fit:contain;border-radius:26px;animation:w51pop .7s .2s both cubic-bezier(.2,1.4,.4,1)}.w51c img.badge{background:#fff;padding:10px;box-sizing:border-box}
+.w51c b{font:600 1.75rem/1.15 var(--fs,'Cormorant Garamond',serif);color:var(--t);letter-spacing:.01em}
+.w51c small{font:500 .72rem Inter,system-ui,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--a);opacity:.9}
+@keyframes w51up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes w51pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+/* classic gold: ring draws, name shimmers */
+.w51-classic .w51s,.w51-custom .w51s,.w51-plain .w51s{background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--a) 22%,transparent),transparent 60%)}
+.rg{position:absolute;left:50%;top:50%;width:210px;height:210px;margin:-130px 0 0 -105px}.rg circle{fill:none;stroke:var(--a);stroke-width:1.4;stroke-dasharray:340;stroke-dashoffset:340;animation:w51dr 1.4s .2s forwards ease}
+@keyframes w51dr{to{stroke-dashoffset:0}}
+.w51-classic .w51c b,.w51-plain .w51c b,.w51-custom .w51c b{background:linear-gradient(100deg,var(--t) 40%,var(--a) 50%,var(--t) 60%) 200% 0/250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:w51up .7s .25s both,w51shm 1.6s .6s ease forwards}
+@keyframes w51shm{to{background-position:-50% 0}}
+/* coffee kraft: cup and steam */
+.cp{position:absolute;left:50%;bottom:16%;width:74px;height:56px;margin-left:-37px;opacity:0;animation:w51up .6s .1s forwards}
+.cp i{position:absolute;inset:0;background:var(--a);border-radius:6px 6px 34px 34px}.cp b{position:absolute;right:-18px;top:10px;width:26px;height:26px;border:6px solid var(--a);border-left:0;border-radius:0 18px 18px 0}
+.w51-cafe .w51s u{position:absolute;left:50%;bottom:calc(16% + 62px);width:10px;height:70px;margin-left:-5px;border-radius:50%;border-right:3px solid color-mix(in srgb,var(--t) 55%,transparent);opacity:0;animation:w51st 1.8s ease-out infinite}
+.w51-cafe .s1{margin-left:-20px!important}.w51-cafe .s2{animation-delay:.35s!important}.w51-cafe .s3{margin-left:12px!important;animation-delay:.7s!important}
+@keyframes w51st{0%{opacity:0;transform:translateY(20px) scaleY(.6)}40%{opacity:.8}100%{opacity:0;transform:translateY(-50px) scaleY(1.2) rotate(8deg)}}
+/* fresh garden: leaves grow */
+.lf{position:absolute;left:var(--x);top:var(--y);width:46px;height:46px;background:var(--a);border-radius:0 100% 0 100%;opacity:0;transform:rotate(var(--r)) scale(0);animation:w51lf 1s var(--d) forwards cubic-bezier(.2,1.3,.4,1)}
+@keyframes w51lf{to{opacity:.8;transform:rotate(var(--r)) scale(1)}}
+/* royal mughal: doors open */
+.dr{position:absolute;top:0;bottom:0;width:51%;background:repeating-linear-gradient(45deg,transparent 0 14px,color-mix(in srgb,var(--a) 28%,transparent) 14px 15px),repeating-linear-gradient(-45deg,transparent 0 14px,color-mix(in srgb,var(--a) 28%,transparent) 14px 15px),var(--c);z-index:4;border:2px solid var(--a);animation:w51dl 1.2s .55s forwards cubic-bezier(.6,0,.3,1)}
+.dr.l{left:0;border-left:0;--o:-102%}.dr.r{right:0;border-right:0;--o:102%;animation-name:w51dr2}
+@keyframes w51dl{to{transform:translateX(-102%)}}@keyframes w51dr2{to{transform:translateX(102%)}}
+.gl{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--a) 40%,transparent),transparent 60%);opacity:0;animation:w51up 1s .7s forwards}
+.w51-maroon .w51c{animation-delay:.9s}
+/* chai tapri: shutter rolls up */
+.rl{position:absolute;inset:0;z-index:4;background:repeating-linear-gradient(180deg,var(--c) 0 16px,color-mix(in srgb,var(--t) 25%,var(--c)) 16px 18px);border-bottom:10px solid var(--a);animation:w51ru 1s .5s forwards cubic-bezier(.7,0,.3,1)}
+@keyframes w51ru{to{transform:translateY(-104%)}}
+.w51-street .w51s u{position:absolute;left:50%;bottom:22%;width:9px;height:60px;margin-left:-4px;border-radius:50%;border-right:3px solid color-mix(in srgb,var(--t) 40%,transparent);opacity:0;animation:w51st 1.8s 1s ease-out infinite}
+.w51-street .s1{margin-left:-24px!important}.w51-street .s3{margin-left:16px!important;animation-delay:1.5s!important}
+.w51-street .w51c{animation-delay:1s}
+/* ocean: water rises */
+.wv{position:absolute;left:-30%;width:160%;height:160%;top:100%;background:color-mix(in srgb,var(--a) 28%,transparent);border-radius:42%;animation:w51wv 2.2s ease-out forwards,w51sp 5s linear infinite}
+@keyframes w51wv{to{top:48%}}@keyframes w51sp{to{rotate:360deg}}
+.bb{position:absolute;left:var(--x);bottom:-20px;width:var(--s);height:var(--s);border:2px solid color-mix(in srgb,var(--a) 70%,transparent);border-radius:50%;animation:w51bb 2.2s var(--d) ease-in forwards;opacity:0}
+@keyframes w51bb{20%{opacity:1}to{transform:translateY(-70vh);opacity:0}}
+/* midnight lounge: spotlight */
+.spt{position:absolute;left:50%;top:-10%;width:130%;height:130%;margin-left:-65%;background:conic-gradient(from 180deg at 50% 0,transparent 160deg,color-mix(in srgb,var(--a) 34%,transparent) 180deg,transparent 200deg);transform-origin:50% 0;opacity:0;animation:w51sw 2s .1s ease forwards}
+@keyframes w51sw{0%{opacity:0;transform:rotate(-35deg)}30%{opacity:1}100%{opacity:.9;transform:rotate(0)}}
+.w51-midnight .w51c b{letter-spacing:.14em;text-transform:uppercase;font-size:1.4rem}
+/* minimal: a line draws */
+@keyframes w51ln{to{transform:scaleX(1)}}
+.w51-minimal .w51c b{font-weight:500;animation:w51up .7s .25s both,w51ls 1.4s .2s ease both}@keyframes w51ls{from{letter-spacing:.35em}to{letter-spacing:.02em}}
+/* neon night: sign flickers on */
+.w51-neon .w51c b{color:var(--a);text-shadow:0 0 6px var(--a),0 0 20px var(--a),0 0 40px var(--a);animation:w51up .5s .2s both,w51fl 1.6s .15s steps(1) both;font-family:var(--fs,Inter,sans-serif)}
+@keyframes w51fl{0%{opacity:0}10%{opacity:1}16%{opacity:.1}24%{opacity:1}30%{opacity:.2}40%{opacity:1}50%{opacity:.4}60%,100%{opacity:1}}
+/* sweet pastel: sprinkles */
+.sp{position:absolute;left:var(--x);top:-20px;width:5px;height:16px;border-radius:3px;background:var(--c);transform:rotate(var(--r));animation:w51sk 1.6s var(--d) ease-in forwards;opacity:.95}
+@keyframes w51sk{to{transform:translateY(110vh) rotate(calc(var(--r) + 260deg))}}
+.w51-pastel .w51c img{animation:w51bn 1s .2s both}@keyframes w51bn{0%{transform:scale(.4);opacity:0}50%{transform:scale(1.15);opacity:1}70%{transform:scale(.94)}100%{transform:scale(1)}}
+/* chalkboard: name is written */
+.w51-chalk .w51c b{font-family:var(--fs,'Kalam',cursive);clip-path:inset(0 100% 0 0);animation:w51wr 1.3s .35s forwards steps(18)}
+@keyframes w51wr{to{clip-path:inset(0 0 0 0)}}
+.dt{position:absolute;left:var(--x);top:var(--y);width:4px;height:4px;border-radius:50%;background:var(--t);opacity:0;animation:w51dt 1.2s var(--d) forwards}@keyframes w51dt{30%{opacity:.7}to{opacity:0;transform:translateY(24px)}}
+/* retro diner: checker panels slide in, bulbs chase */
+.ck{position:absolute;top:0;bottom:0;width:50%;background:conic-gradient(var(--a) 25%,var(--c) 0 50%,var(--a) 0 75%,var(--c) 0) 0 0/36px 36px;opacity:.35;animation:w51ci 1s ease both}
+.ck.l{left:0;--o:-100%}.ck.r{right:0;--o:100%;animation-name:w51ci2}@keyframes w51ci{from{transform:translateX(-100%)}}@keyframes w51ci2{from{transform:translateX(100%)}}
+.w51-diner .w51c b{font-family:var(--fs,'Lilita One',sans-serif);color:var(--a);text-shadow:2px 2px 0 var(--t)}
+@media(prefers-reduced-motion:reduce){.w51 *{animation-duration:.01s!important;animation-delay:0s!important}}
+/* how to order */
+.w51how{margin:12px 16px 4px;padding:14px 16px;border-radius:16px;background:color-mix(in srgb,var(--gold,#d9b46a) 12%,var(--char,#1a1815));border:1px solid color-mix(in srgb,var(--gold,#d9b46a) 45%,transparent);animation:w51up .5s both}
+.w51how p{margin:0 0 8px;font:600 .72rem Inter,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--gold,#d9b46a)}
+.w51how ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}.w51how li{display:flex;gap:10px;align-items:center;font-size:.92rem;line-height:1.3}
+.w51how li em{font-style:normal;min-width:0}.w51how li i{font-style:normal;flex:none;width:24px;height:24px;border-radius:50%;background:var(--gold,#d9b46a);color:#111;font:700 .78rem Inter,sans-serif;display:grid;place-items:center}
+.w51how button{margin-top:10px;padding:8px 16px;border-radius:999px;border:1px solid var(--gold,#d9b46a);background:transparent;color:var(--gold,#d9b46a);font:600 .82rem Inter,sans-serif;cursor:pointer}
+/* fly to cart */
+.w51fly{position:fixed;z-index:240;width:40px;height:40px;border-radius:50%;pointer-events:none;font-size:30px;line-height:40px;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.35)}.w51fly img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+/* nudge */
+.cbar .btn.w51n{animation:w51pl 1.1s ease-in-out infinite}@keyframes w51pl{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--gold,#d9b46a) 60%,transparent)}50%{box-shadow:0 0 0 12px transparent;transform:scale(1.03)}}
+.w51tip{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 132px);transform:translateX(-50%);pointer-events:none;z-index:60;padding:6px 12px;border-radius:999px;background:var(--gold,#d9b46a);color:#111;font:600 .78rem Inter,sans-serif;white-space:nowrap;animation:w51tp .4s both}@keyframes w51tp{from{opacity:0}to{opacity:1}}
+/* welcome back + save to phone */
+.w51wb{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%);z-index:220;max-width:92vw;padding:10px 16px;border-radius:999px;background:var(--gold,#d9b46a);color:#111;font:600 .85rem Inter,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35);animation:w51up .5s both;transition:opacity .4s}.w51wb.out{opacity:0}
+.w51save{margin:14px 16px;padding:16px;border-radius:16px;background:color-mix(in srgb,var(--gold,#d9b46a) 12%,var(--char,#1a1815));border:1px solid color-mix(in srgb,var(--gold,#d9b46a) 45%,transparent)}
+.w51save b{display:block;font-size:1.02rem;margin-bottom:4px}.w51save p{margin:0 0 10px;opacity:.85;font-size:.9rem;line-height:1.4}.w51sa{display:flex;gap:10px;align-items:center}.w51sa .ghost{background:none;border:0;color:inherit;opacity:.7;font:500 .85rem Inter,sans-serif;cursor:pointer}.w51save small{display:block;margin-top:8px;opacity:.85}
+
+.w51c{position:relative}
+.w51-classic:not(.nl) .w51c::before,.w51-custom:not(.nl) .w51c::before,.w51-plain:not(.nl) .w51c::before{content:'';position:absolute;left:50%;top:-14px;width:140px;height:140px;margin-left:-70px;border-radius:50%;border:1.5px solid var(--a);clip-path:inset(0 100% 0 0);animation:w51rg 1.3s .3s forwards ease}
+@keyframes w51rg{to{clip-path:inset(-4px -4px -4px -4px)}}
+.w51-minimal .w51c::after{content:'';display:block;width:140px;height:1px;background:var(--t);transform:scaleX(0);animation:w51ln 1.2s .5s forwards ease}
+.w51-chalk .w51c::after{content:'';display:block;width:150px;height:3px;border-radius:3px;background:var(--a);transform:scaleX(0);transform-origin:left;animation:w51ln .8s 1.5s forwards}
+.w51-neon .w51c{padding:34px 40px;border:2px solid var(--a);border-radius:24px;box-shadow:0 0 14px var(--a),inset 0 0 14px color-mix(in srgb,var(--a) 60%,transparent);animation:w51up .5s .2s both,w51fl 1.6s .15s steps(1) both}
+.w51-neon .w51c b{animation:none}
+.w51-diner .w51c{padding:34px 40px;border:3px solid var(--a);border-radius:20px;background:var(--b);box-shadow:5px 5px 0 var(--t)}
+.w51-diner .w51c::before{content:'';position:absolute;left:12px;right:12px;top:-7px;height:10px;background:radial-gradient(circle,#ffd25a 3.5px,transparent 4.5px) 0 0/22px 10px repeat-x;filter:drop-shadow(0 0 4px #ffd25a);animation:w51bk .5s infinite steps(1)}
+.w51-diner .w51c::after{content:'';position:absolute;left:12px;right:12px;bottom:-7px;height:10px;background:radial-gradient(circle,#ffd25a 3.5px,transparent 4.5px) 11px 0/22px 10px repeat-x;filter:drop-shadow(0 0 4px #ffd25a);animation:w51bk .5s .25s infinite steps(1)}
+@keyframes w51bk{50%{opacity:.25}}
