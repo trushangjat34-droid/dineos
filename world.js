@@ -46,7 +46,7 @@ function stage(id){var h='',i,r;
  if(id==='diner'){h='<div class="ck l"></div><div class="ck r"></div>'}
  return h}
 function entrance(R,id){
- try{var th=themeOf(R),key='dineos-in-'+id;if(g(key)===day())return;s(key,day());
+ try{var th=themeOf(R);if(document.querySelector('.w51'))return;
   var d=th.def,el=document.createElement('div');el.className='w51 w51-'+th.id+(R.logo?'':' nl');el.setAttribute('role','presentation');
   el.style.cssText='--b:'+d.bg+';--c:'+d.card+';--t:'+d.text+';--a:'+d.accent;
   el.innerHTML='<div class="w51s">'+stage(th.id)+'</div><div class="w51c">'+(R.logo?'<img'+(R.logo_badge?' class="badge"':'')+' src="'+esc(R.logo)+'" alt="" onerror="this.remove()">':'')+'<b>'+esc(R.name)+'</b><small>'+esc(t('welcome'))+'</small></div>';
